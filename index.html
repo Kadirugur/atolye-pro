@@ -756,9 +756,9 @@
     </aside>
   </main>
 
-  <input type="file" id="photoInput" accept="image/*" class="hidden" />
-  <input type="file" id="refInput" accept="image/*" class="hidden" />
-  <input type="file" id="extraInput" accept="image/*" class="hidden" />
+  <input type="file" id="photoInput" accept="image/*" style="position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px;" />
+  <input type="file" id="refInput" accept="image/*" style="position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px;" />
+  <input type="file" id="extraInput" accept="image/*" style="position:fixed;left:-9999px;top:0;opacity:0;width:1px;height:1px;" />
   <div class="toast" id="toast"></div>
 
   <script>
@@ -1571,16 +1571,38 @@
     });
 
     function handlePhotoFile(file) {
-      if (!file || !file.type.startsWith('image/')) return;
-      const reader = new FileReader();
-      reader.onload = (e) => { const img = new Image(); img.onload = () => loadSourceImage(img); img.src = e.target.result; };
-      reader.readAsDataURL(file);
+      if (!file) return;
+      if (file.type && !file.type.startsWith('image/') && !/\.(jpe?g|png|webp|gif|heic|heif)$/i.test(file.name || '')) {
+        return showToast('Lütfen bir fotoğraf dosyası seçin');
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        URL.revokeObjectURL(url);
+        loadSourceImage(img);
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img2 = new Image();
+          img2.onload = () => loadSourceImage(img2);
+          img2.onerror = () => showToast('Bu görsel formatı tarayıcıda açılamadı');
+          img2.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
+      };
+      img.src = url;
     }
 
     document.getElementById('uploadHeaderBtn').addEventListener('click', () => document.getElementById('photoInput').click());
-    document.getElementById('uploadMainBtn').addEventListener('click', () => document.getElementById('photoInput').click());
-    emptyStage.addEventListener('click', (e) => { if (!e.target.classList.contains('sample-btn')) document.getElementById('photoInput').click(); });
-    document.getElementById('photoInput').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
+    document.getElementById('uploadMainBtn').addEventListener('click', (e) => { e.stopPropagation(); document.getElementById('photoInput').click(); });
+    emptyStage.addEventListener('click', (e) => { if (!e.target.closest('button')) document.getElementById('photoInput').click(); });
+    document.getElementById('photoInput').addEventListener('change', (e) => {
+      const f = e.target.files && e.target.files[0];
+      if (f) handlePhotoFile(f);
+      e.target.value = '';
+    });
     emptyStage.addEventListener('dragover', (e) => { e.preventDefault(); emptyStage.classList.add('dragover'); });
     emptyStage.addEventListener('dragleave', () => emptyStage.classList.remove('dragover'));
     emptyStage.addEventListener('drop', (e) => { e.preventDefault(); emptyStage.classList.remove('dragover'); handlePhotoFile(e.dataTransfer.files[0]); });
