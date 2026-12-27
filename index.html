@@ -1165,7 +1165,7 @@
             const od = oImg.data;
             const srcStats = computeOpponentStats(od, od.length);
             const ref = state.refStats;
-            const blend = Math.max(0.25, 1 - (state.preserve / 100));
+            const blend = Math.max(0.45, 1 - (state.preserve / 135));
             const rL = ref.sL / srcStats.sL, rA = ref.sA / srcStats.sA, rB = ref.sB / srcStats.sB;
 
             for (let i = 0; i < od.length; i += 4) {
@@ -2005,32 +2005,49 @@
       document.getElementById('applyPromptBtn').click();
     }));
 
+    function applyRefImage(img, thumbSrc) {
+      state.refImg = img;
+      state.refPalette = extractPaletteFromImage(img, 6);
+      const analysis = analyzeReferenceStyle(img);
+      state.refStats = analysis.stats;
+      state.styleId = analysis.detectedStyle;
+      initStyleGrid();
+
+      document.getElementById('refThumb').innerHTML = `<img src="${thumbSrc}" alt="Referans" />`;
+      document.getElementById('clearRefBtn').classList.remove('hidden');
+      document.getElementById('quickRefLabel').textContent = `Tarz Görseli: ${analysis.label} (Değiştir)`;
+      const infoEl = document.getElementById('refStyleInfo');
+      infoEl.innerHTML = `<strong>Algılanan Tarz:</strong> ${analysis.label} (renk, kontrast ve doku aktarıldı)`;
+      infoEl.classList.remove('hidden');
+
+      const bar = document.getElementById('refPaletteBar'); bar.innerHTML = '';
+      state.refPalette.forEach(c => { const d = document.createElement('div'); d.className='palette-dot'; d.style.background=`rgb(${c[0]},${c[1]},${c[2]})`; bar.appendChild(d); });
+      bar.classList.remove('hidden');
+      if (state.sourceImg) {
+        renderArtwork();
+        showToast(`Tarz aktarıldı: ${analysis.label}`);
+      } else {
+        showToast(`Tarz görseli hazır (${analysis.label}). Şimdi fotoğrafınızı seçin.`);
+      }
+    }
+
     document.getElementById('quickRefStyleBtn').addEventListener('click', () => document.getElementById('refInput').click());
     document.getElementById('refUploadBox').addEventListener('click', () => document.getElementById('refInput').click());
     document.getElementById('refInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0]; if (!file) return;
       const url = URL.createObjectURL(file);
       const img = new Image();
-      img.onload = () => {
-        state.refImg = img;
-        state.refPalette = extractPaletteFromImage(img, 6);
-        const analysis = analyzeReferenceStyle(img);
-        state.refStats = analysis.stats;
-        state.styleId = analysis.detectedStyle;
-        initStyleGrid();
-
-        document.getElementById('refThumb').innerHTML = `<img src="${url}" alt="Referans" />`;
-        document.getElementById('clearRefBtn').classList.remove('hidden');
-        document.getElementById('quickRefLabel').textContent = `Tarz Görseli: ${analysis.label} (Değiştir)`;
-        const infoEl = document.getElementById('refStyleInfo');
-        infoEl.innerHTML = `<strong>Algılanan Tarz:</strong> ${analysis.label} (renk, kontrast ve doku aktarıldı)`;
-        infoEl.classList.remove('hidden');
-
-        const bar = document.getElementById('refPaletteBar'); bar.innerHTML = '';
-        state.refPalette.forEach(c => { const d = document.createElement('div'); d.className='palette-dot'; d.style.background=`rgb(${c[0]},${c[1]},${c[2]})`; bar.appendChild(d); });
-        bar.classList.remove('hidden');
-        renderArtwork();
-        showToast(`Tarz aktarıldı: ${analysis.label}`);
+      img.onload = () => applyRefImage(img, url);
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        const reader = new FileReader();
+        reader.onload = (ev) => {
+          const img2 = new Image();
+          img2.onload = () => applyRefImage(img2, ev.target.result);
+          img2.onerror = () => showToast('Referans görsel açılamadı');
+          img2.src = ev.target.result;
+        };
+        reader.readAsDataURL(file);
       };
       img.src = url;
       e.target.value = '';
