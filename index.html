@@ -1,0 +1,1751 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#F5F2EB" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23B84A27'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='Georgia,serif' font-size='20' font-weight='bold' fill='%23F5F2EB'%3EA%3C/text%3E%3C/svg%3E" />
+  <title>Atölye Pro — Sanat, Kolaj &amp; Akıllı Sahne Stüdyosu</title>
+  <meta name="description" content="Fotoğraflarınızı kolaj, yağlı boya, suluboya, kübizm ve özgün sanat eserlerine dönüştürün; mevsim, ton, maske ve nesne düzenleme yapın." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-canvas: #F5F2EB;
+      --bg-surface: #FFFFFF;
+      --bg-surface-muted: #EDE8DE;
+      --bg-stage: #E6E0D4;
+      --text-primary: #1E1C1A;
+      --text-secondary: #5E5850;
+      --text-muted: #8C847A;
+      --accent: #B84A27;
+      --accent-hover: #9C3C1D;
+      --accent-soft: rgba(184, 74, 39, 0.1);
+      --border-subtle: rgba(30, 28, 26, 0.1);
+      --border-strong: rgba(30, 28, 26, 0.2);
+      --shadow-sm: 0 2px 8px rgba(30, 28, 26, 0.05);
+      --shadow-md: 0 10px 30px rgba(30, 28, 26, 0.09);
+      --shadow-lg: 0 20px 50px rgba(30, 28, 26, 0.14);
+      --radius-sm: 8px;
+      --radius-md: 14px;
+      --radius-lg: 20px;
+      --font-display: 'Cormorant Garamond', Georgia, serif;
+      --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      --header-h: 58px;
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
+    }
+
+    [data-theme="dark"] {
+      --bg-canvas: #161513;
+      --bg-surface: #201E1B;
+      --bg-surface-muted: #2A2723;
+      --bg-stage: #11100E;
+      --text-primary: #F2EFE9;
+      --text-secondary: #B5AEA4;
+      --text-muted: #7C756C;
+      --accent: #D96B43;
+      --accent-hover: #E87D56;
+      --accent-soft: rgba(217, 107, 67, 0.15);
+      --border-subtle: rgba(242, 239, 233, 0.1);
+      --border-strong: rgba(242, 239, 233, 0.22);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.25);
+      --shadow-md: 0 10px 30px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 20px 50px rgba(0, 0, 0, 0.5);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      height: 100%;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.025;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+    }
+
+    /* Header */
+    .app-header {
+      height: var(--header-h);
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border-subtle);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 18px;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .brand { display: flex; align-items: baseline; gap: 10px; }
+    .brand h1 {
+      font-family: var(--font-display);
+      font-size: 25px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+    .brand-sub { font-size: 12px; color: var(--text-muted); font-weight: 500; display: none; }
+    @media (min-width: 768px) { .brand-sub { display: inline; } }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 13px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: all 0.18s ease;
+      min-height: 36px;
+      padding: 0 13px;
+      white-space: nowrap;
+      user-select: none;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+    .btn-primary { background: var(--accent); color: #FFFFFF; }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); }
+    .btn-secondary { background: var(--bg-surface-muted); color: var(--text-primary); border-color: var(--border-subtle); }
+    .btn-secondary:hover:not(:disabled) { border-color: var(--border-strong); background: var(--bg-stage); }
+    .btn-ghost { background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-surface-muted); color: var(--text-primary); }
+    .btn-icon { width: 36px; padding: 0; }
+
+    /* Workspace */
+    .workspace { display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h)); }
+    @media (min-width: 960px) {
+      .workspace { flex-direction: row; height: calc(100vh - var(--header-h)); overflow: hidden; }
+    }
+
+    /* Stage */
+    .stage-area {
+      flex: 1;
+      background: var(--bg-stage);
+      display: flex;
+      flex-direction: column;
+      position: relative;
+      padding: 14px;
+      min-height: 320px;
+      max-height: 52vh;
+    }
+    @media (min-width: 960px) {
+      .stage-area { max-height: none; height: 100%; padding: 24px; }
+    }
+
+    .canvas-wrapper {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      border-radius: var(--radius-md);
+    }
+
+    .canvas-frame {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      box-shadow: var(--shadow-lg);
+      border-radius: 4px;
+      background: #fff;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      touch-action: none;
+    }
+
+    #artCanvas, #originalCanvas, #maskCanvas {
+      display: block;
+      max-width: 100%;
+      max-height: calc(52vh - 90px);
+      width: auto;
+      height: auto;
+      object-fit: contain;
+    }
+    @media (min-width: 960px) {
+      #artCanvas, #originalCanvas, #maskCanvas {
+        max-height: calc(100vh - var(--header-h) - 130px);
+      }
+    }
+
+    #originalCanvas, #maskCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+    }
+    #originalCanvas { opacity: 0; transition: opacity 0.15s ease; }
+    .canvas-frame.comparing #originalCanvas { opacity: 1; }
+    .canvas-frame.brush-active #maskCanvas { pointer-events: auto; cursor: crosshair; }
+
+    .compare-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background: rgba(20, 18, 16, 0.8);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 99px;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .canvas-frame.comparing .compare-badge { opacity: 1; }
+
+    /* Empty Stage */
+    .empty-stage {
+      text-align: center;
+      padding: 28px 20px;
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-lg);
+      background: var(--bg-surface);
+      max-width: 440px;
+      width: 100%;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow-sm);
+    }
+    .empty-stage:hover, .empty-stage.dragover { border-color: var(--accent); background: var(--accent-soft); }
+    .empty-icon {
+      width: 46px; height: 46px; margin: 0 auto 12px; border-radius: 50%;
+      background: var(--bg-surface-muted); display: flex; align-items: center; justify-content: center; color: var(--accent);
+    }
+    .empty-stage h2 { font-family: var(--font-display); font-size: 23px; font-weight: 600; margin-bottom: 6px; }
+    .empty-stage p { color: var(--text-secondary); font-size: 13px; margin-bottom: 16px; }
+    .sample-row {
+      display: flex; gap: 8px; justify-content: center; flex-wrap: wrap;
+      margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--border-subtle);
+    }
+
+    /* Stage Bottom Bar */
+    .stage-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 10px;
+      padding: 8px 12px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-sm);
+      flex-wrap: wrap;
+    }
+    .stage-info { font-size: 12px; color: var(--text-secondary); display: flex; align-items: center; gap: 8px; }
+    .stage-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+    @media (max-width: 599px) {
+      .stage-actions { width: 100%; margin-left: 0; justify-content: space-between; }
+      .stage-actions .btn { flex: 1 1 auto; padding: 0 8px; font-size: 12px; }
+    }
+
+    .rendering-pill {
+      position: absolute; bottom: 18px; left: 50%; transform: translateX(-50%);
+      background: rgba(24, 22, 20, 0.88); color: #fff; padding: 8px 16px; border-radius: 99px;
+      font-size: 12px; font-weight: 600; display: none; align-items: center; gap: 8px; z-index: 20;
+    }
+    .rendering-pill.active { display: flex; }
+    .spinner {
+      width: 14px; height: 14px; border: 2px solid rgba(255,255,255,0.3); border-top-color: #fff;
+      border-radius: 50%; animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* Controls Sidebar */
+    .controls-panel {
+      width: 100%;
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border-subtle);
+      display: flex;
+      flex-direction: column;
+      padding-bottom: calc(16px + var(--safe-bottom));
+    }
+    @media (min-width: 960px) {
+      .controls-panel {
+        width: 420px; min-width: 420px; border-top: none; border-left: 1px solid var(--border-subtle);
+        height: 100%; overflow-y: auto; padding-bottom: 24px;
+      }
+    }
+
+    /* Tabs (5 tabs) */
+    .panel-tabs {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      border-bottom: 1px solid var(--border-subtle);
+      background: var(--bg-surface);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+    .tab-btn {
+      background: none; border: none; border-bottom: 2px solid transparent;
+      padding: 10px 4px; font-family: var(--font-sans); font-size: 11px; font-weight: 600;
+      color: var(--text-muted); cursor: pointer; transition: all 0.15s ease;
+      display: flex; flex-direction: column; align-items: center; gap: 3px;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-content { display: none; padding: 16px; flex-direction: column; gap: 16px; }
+    .tab-content.active { display: flex; }
+
+    .section-label {
+      font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em;
+      color: var(--text-muted); font-weight: 700; margin-bottom: 8px;
+      display: flex; justify-content: space-between; align-items: center;
+    }
+
+    .divider { border-top: 1px solid var(--border-subtle); padding-top: 14px; }
+
+    /* Grids & Cards */
+    .style-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 9px; }
+    .style-card {
+      border: 1.5px solid var(--border-subtle); border-radius: var(--radius-md); padding: 10px 11px;
+      background: var(--bg-canvas); cursor: pointer; text-align: left; transition: all 0.15s ease;
+      display: flex; flex-direction: column; gap: 3px;
+    }
+    .style-card:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+    .style-card.active { border-color: var(--accent); background: var(--accent-soft); }
+    .style-card-top { display: flex; align-items: center; justify-content: space-between; }
+    .style-swatch { width: 20px; height: 20px; border-radius: 6px; border: 1px solid rgba(0,0,0,0.1); }
+    .style-name { font-weight: 700; font-size: 12.5px; color: var(--text-primary); }
+    .style-desc { font-size: 11px; color: var(--text-secondary); line-height: 1.3; }
+
+    .season-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .pill-btn {
+      padding: 8px 4px; border-radius: var(--radius-sm); border: 1px solid var(--border-subtle);
+      background: var(--bg-canvas); color: var(--text-secondary); font-size: 11px; font-weight: 600;
+      cursor: pointer; text-align: center; transition: all 0.15s ease;
+    }
+    .pill-btn.active { border-color: var(--accent); color: var(--accent); background: var(--accent-soft); }
+
+    .prompt-box, .text-input {
+      width: 100%; padding: 10px 12px; border-radius: var(--radius-md);
+      border: 1.5px solid var(--border-subtle); background: var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 13px;
+    }
+    .prompt-box { min-height: 76px; resize: vertical; }
+    .prompt-box:focus, .text-input:focus { outline: none; border-color: var(--accent); }
+
+    .chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .chip {
+      font-size: 11px; font-weight: 500; padding: 5px 10px; border-radius: 99px;
+      background: var(--bg-surface-muted); color: var(--text-secondary); border: 1px solid transparent; cursor: pointer;
+    }
+    .chip:hover { border-color: var(--border-strong); color: var(--text-primary); }
+
+    .ref-upload-box {
+      border: 1.5px dashed var(--border-strong); border-radius: var(--radius-md); padding: 12px;
+      background: var(--bg-canvas); display: flex; align-items: center; gap: 12px; cursor: pointer;
+    }
+    .ref-upload-box:hover { border-color: var(--accent); }
+    .ref-thumb {
+      width: 48px; height: 48px; border-radius: 8px; background: var(--bg-surface-muted);
+      flex-shrink: 0; display: flex; align-items: center; justify-content: center; color: var(--text-muted); overflow: hidden;
+    }
+    .ref-thumb img { width: 100%; height: 100%; object-fit: cover; }
+
+    .palette-bar { display: flex; gap: 6px; margin-top: 8px; }
+    .palette-dot { flex: 1; height: 20px; border-radius: 5px; border: 1px solid rgba(0,0,0,0.08); }
+
+    /* Sliders */
+    .slider-group { display: flex; flex-direction: column; gap: 12px; }
+    .slider-item { display: flex; flex-direction: column; gap: 5px; }
+    .slider-header { display: flex; justify-content: space-between; font-size: 12px; font-weight: 600; }
+    .slider-val { color: var(--accent); font-variant-numeric: tabular-nums; }
+    input[type="range"] {
+      -webkit-appearance: none; appearance: none; width: 100%; height: 6px;
+      border-radius: 99px; background: var(--bg-surface-muted); outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none; appearance: none; width: 17px; height: 17px;
+      border-radius: 50%; background: var(--accent); cursor: pointer; border: 2px solid #fff;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.25);
+    }
+
+    select.select-box {
+      width: 100%; padding: 9px 10px; border-radius: var(--radius-sm);
+      border: 1.5px solid var(--border-subtle); background: var(--bg-canvas);
+      color: var(--text-primary); font-family: var(--font-sans); font-size: 13px; font-weight: 500;
+    }
+
+    .ratio-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+    .gallery-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .gallery-item {
+      position: relative; border-radius: var(--radius-md); overflow: hidden;
+      border: 1px solid var(--border-subtle); background: var(--bg-canvas); aspect-ratio: 1; cursor: pointer;
+    }
+    .gallery-item img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .gallery-item-overlay {
+      position: absolute; inset: 0; background: linear-gradient(to top, rgba(0,0,0,0.72) 0%, transparent 55%);
+      display: flex; align-items: flex-end; justify-content: space-between; padding: 8px; color: #fff; font-size: 11px;
+    }
+    .gallery-del {
+      background: rgba(0,0,0,0.55); color: #fff; border: none; width: 24px; height: 24px;
+      border-radius: 50%; cursor: pointer; display: flex; align-items: center; justify-content: center;
+    }
+
+    .info-callout {
+      padding: 10px 12px; border-radius: var(--radius-sm); background: var(--bg-surface-muted);
+      font-size: 12px; color: var(--text-secondary); line-height: 1.45;
+    }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px);
+      background: var(--text-primary); color: var(--bg-canvas); padding: 10px 18px; border-radius: 99px;
+      font-size: 13px; font-weight: 600; z-index: 999; opacity: 0; transition: all 0.25s ease;
+      box-shadow: var(--shadow-md); pointer-events: none;
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <header class="app-header">
+    <div class="brand">
+      <h1>Atölye</h1>
+      <span class="brand-sub">Sanat, Kolaj &amp; Akıllı Sahne Stüdyosu</span>
+    </div>
+    <div class="header-actions">
+      <button id="themeToggleBtn" class="btn btn-ghost btn-icon" title="Tema Değiştir" aria-label="Tema Değiştir">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/></svg>
+      </button>
+      <button id="uploadHeaderBtn" class="btn btn-secondary">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+        <span>Fotoğraf</span>
+      </button>
+      <button id="downloadBtn" class="btn btn-primary" disabled>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+        <span>İndir</span>
+      </button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Stage -->
+    <section class="stage-area">
+      <div class="canvas-wrapper" id="canvasWrapper">
+        <div class="empty-stage" id="emptyStage">
+          <div class="empty-icon">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></svg>
+          </div>
+          <h2>Fotoğrafınızı Yükleyin</h2>
+          <p>Cihazınızdan bir fotoğraf seçin, sürükleyip bırakın veya örnek sahnelerden biriyle hemen başlayın.</p>
+          <button class="btn btn-primary" id="uploadMainBtn" type="button">Fotoğraf Yükle</button>
+          <div class="sample-row">
+            <button class="chip sample-btn" data-sample="coast" type="button">Örnek: Akdeniz Kıyısı</button>
+            <button class="chip sample-btn" data-sample="portrait" type="button">Örnek: Portre</button>
+            <button class="chip sample-btn" data-sample="still" type="button">Örnek: Natürmort</button>
+          </div>
+        </div>
+
+        <div class="canvas-frame hidden" id="canvasFrame">
+          <canvas id="artCanvas"></canvas>
+          <canvas id="originalCanvas"></canvas>
+          <canvas id="maskCanvas"></canvas>
+          <span class="compare-badge">Orijinal Fotoğraf</span>
+        </div>
+
+        <div class="rendering-pill" id="renderingPill">
+          <div class="spinner"></div>
+          <span id="renderingText">Sanat eseri işleniyor...</span>
+        </div>
+      </div>
+
+      <div class="stage-toolbar hidden" id="stageToolbar">
+        <div class="stage-info">
+          <span id="activeStyleBadge" style="font-weight: 700; color: var(--text-primary);">Kağıt Kolajı</span>
+          <span>•</span>
+          <span id="resolutionInfo">900 × 675</span>
+        </div>
+        <div class="stage-actions">
+          <button class="btn btn-secondary" id="compareBtn" title="Orijinali görmek için basılı tutun">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+            <span>Karşılaştır</span>
+          </button>
+          <button class="btn btn-secondary" id="rerollBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12a9 9 0 0 0-9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M3 12a9 9 0 0 0 9 9 9.75 9.75 0 0 0 6.74-2.74L21 16"/><path d="M16 16h5v5"/></svg>
+            <span>Yeni Varyasyon</span>
+          </button>
+          <button class="btn btn-primary" id="saveGalleryBtn">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+            <span>Kaydet</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Controls Sidebar -->
+    <aside class="controls-panel">
+      <nav class="panel-tabs" role="tablist">
+        <button class="tab-btn active" data-tab="styles" role="tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
+          <span>Tarzlar</span>
+        </button>
+        <button class="tab-btn" data-tab="describe" role="tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+          <span>Tarz Ver</span>
+        </button>
+        <button class="tab-btn" data-tab="magic" role="tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>
+          <span>Sihirbaz</span>
+        </button>
+        <button class="tab-btn" data-tab="tune" role="tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          <span>Atmosfer</span>
+        </button>
+        <button class="tab-btn" data-tab="gallery" role="tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
+          <span>Galeri</span>
+        </button>
+      </nav>
+
+      <!-- Tab 1: Styles & Mixer -->
+      <div class="tab-content active" id="tab-styles">
+        <div>
+          <div class="section-label">Ana Sanat &amp; Kolaj Tekniği</div>
+          <div class="style-grid" id="styleGrid"></div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">
+            <span>İki Tarzı Harmanla (Mixer)</span>
+            <span class="slider-val" id="valMix">0%</span>
+          </div>
+          <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
+            <select id="mixStyleSelect" class="select-box" style="flex: 1;">
+              <option value="none">İkinci tarz seçin...</option>
+            </select>
+          </div>
+          <input type="range" id="ctrlMix" min="0" max="80" value="0" />
+        </div>
+
+        <div class="divider">
+          <div class="section-label">Seri &amp; Doku Katmanları</div>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 8px;">
+            <input type="checkbox" id="ctrlQuad" style="accent-color: var(--accent); width: 16px; height: 16px;" />
+            <span>4'lü Pop-Art / Seri Poster (2×2)</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 8px;">
+            <input type="checkbox" id="ctrlGoldLeaf" style="accent-color: var(--accent); width: 16px; height: 16px;" />
+            <span>Altın Varak (Gold Leaf) Dokunuşu Ekle</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+            <input type="checkbox" id="ctrlStickers" style="accent-color: var(--accent); width: 16px; height: 16px;" />
+            <span>Kolaj Bant, Pul &amp; Sanatçı Mührü Ekle</span>
+          </label>
+        </div>
+      </div>
+
+      <!-- Tab 2: Describe Style, Reference Image & Multi-Photo Collage -->
+      <div class="tab-content" id="tab-describe">
+        <div>
+          <div class="section-label">Tarzı Tanımlayın (Metin)</div>
+          <textarea id="stylePromptInput" class="prompt-box" placeholder="Örn: Van Gogh tarzı gece mavisi ve altın sarısı kalın yağlı boya... veya Vintage kağıt kolajı..."></textarea>
+          <button id="applyPromptBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Tarzı Uygula</button>
+          <div class="chip-row" id="promptSuggestions">
+            <button class="chip" data-prompt="Van Gogh tarzı gece mavisi ve altın sarısı kalın yağlı boya">Van Gogh Gece</button>
+            <button class="chip" data-prompt="Vintage kağıt ve dergi kesiği kolajı, sıcak toprak tonları">Vintage Kolaj</button>
+            <button class="chip" data-prompt="Neon cyberpunk yüksek kontrast pop art baskı">Neon Pop Art</button>
+            <button class="chip" data-prompt="Pastel tonlarda yumuşak suluboya">Pastel Suluboya</button>
+          </div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">
+            <span>Tarz Fotoğrafı Ver (Palet Aktarımı)</span>
+            <button id="clearRefBtn" class="btn btn-ghost hidden" style="min-height: 22px; padding: 0 6px; font-size: 11px;">Temizle</button>
+          </div>
+          <div class="ref-upload-box" id="refUploadBox">
+            <div class="ref-thumb" id="refThumb">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div>
+              <div style="font-weight: 600; font-size: 12.5px;">Referans Görsel Yükle</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Sevdiğiniz bir tablonun renk paletini aktarır.</div>
+            </div>
+          </div>
+          <div class="palette-bar hidden" id="refPaletteBar"></div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">
+            <span>Çoklu Fotoğraf Kolajı (Ek Parçalar)</span>
+            <button id="clearExtrasBtn" class="btn btn-ghost hidden" style="min-height: 22px; padding: 0 6px; font-size: 11px;">Temizle</button>
+          </div>
+          <button id="addExtraPhotoBtn" class="btn btn-secondary" style="width: 100%;">
+            + Kolaja Ek Fotoğraf Ekle (<span id="extraCount">0</span>)
+          </button>
+          <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Eklediğiniz fotoğraflar yırtık kağıt kesiği olarak kompozisyonun üzerine yerleştirilir.</p>
+        </div>
+      </div>
+
+      <!-- Tab 3: AI & Brush Magic (Masking, Erase, Replace, Generative Season) -->
+      <div class="tab-content" id="tab-magic">
+        <div>
+          <div class="section-label">
+            <span>Fırça ile Bölge Seçimi (Maske)</span>
+            <span class="slider-val" id="valBrush">28px</span>
+          </div>
+          <div style="display: flex; gap: 6px; margin-bottom: 10px;">
+            <button id="toggleBrushBtn" class="btn btn-secondary" style="flex: 1;">Fırçayı Aç</button>
+            <button id="clearMaskBtn" class="btn btn-ghost">Maskeyi Sil</button>
+          </div>
+          <input type="range" id="ctrlBrush" min="10" max="70" value="28" />
+
+          <div style="margin-top: 12px;">
+            <div class="section-label">Seçili Alanla Ne Yapılsın?</div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+              <button id="keepSubjectBtn" class="btn btn-secondary" title="Boyanan alan orijinal fotoğraf kalır, arka plan sanat eserine dönüşür">Özneyi Koru</button>
+              <button id="localEraseBtn" class="btn btn-secondary" title="Boyanan nesneyi çevre dokusuyla harmanlayıp siler">Nesneyi Sil (Hızlı)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">
+            <span>Üretken Yapay Zekâ Düzenleme (Gemini)</span>
+          </div>
+          <div class="info-callout" style="margin-bottom: 10px;">
+            Fotoğraftaki insanı silip yerine tilki/kedi koymak veya gerçekçi mevsim değiştirmek için ücretsiz bir <strong>Gemini API Anahtarı</strong> girebilirsiniz (tarayıcınızda saklanır).
+          </div>
+          <input type="password" id="geminiKeyInput" class="text-input" placeholder="Gemini API Anahtarı (AIza...)" style="margin-bottom: 8px;" />
+          <textarea id="aiEditPrompt" class="prompt-box" style="min-height: 64px;" placeholder="Örn: Seçili kişiyi kaldır yerine kırmızı bir tilki koy... veya Tüm sahneyi karlı kış gününe çevir..."></textarea>
+          <div class="chip-row" style="margin-bottom: 10px;">
+            <button class="chip ai-chip" data-ai="Fotoğraftaki insanı tamamen sil ve arka planı doğal şekilde tamamla">İnsanı Sil</button>
+            <button class="chip ai-chip" data-ai="Fotoğraftaki insanın yerine doğal duran sevimli bir kızıl tilki koy">Yerine Tilki Koy</button>
+            <button class="chip ai-chip" data-ai="Tüm sahneyi kar yağan büyülü bir kış mevsimine dönüştür">Kışa Çevir</button>
+          </div>
+          <button id="runAiEditBtn" class="btn btn-primary" style="width: 100%;">Yapay Zekâ ile Dönüştür</button>
+        </div>
+      </div>
+
+      <!-- Tab 4: Atmosphere, Seasons, Warm/Cool & Ratios -->
+      <div class="tab-content" id="tab-tune">
+        <div>
+          <div class="section-label">Mevsim &amp; Atmosfer</div>
+          <div class="season-grid" id="seasonGrid">
+            <button class="pill-btn active" data-season="none">Normal</button>
+            <button class="pill-btn" data-season="spring">İlkbahar</button>
+            <button class="pill-btn" data-season="summer">Altın Yaz</button>
+            <button class="pill-btn" data-season="autumn">Sonbahar</button>
+            <button class="pill-btn" data-season="winter">Kış / Kar</button>
+          </div>
+        </div>
+
+        <div class="slider-group divider">
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>Sıcak / Soğuk Ton</span>
+              <span class="slider-val" id="valTemp">0</span>
+            </div>
+            <input type="range" id="ctrlTemp" min="-50" max="50" value="0" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>Tarz Yoğunluğu</span>
+              <span class="slider-val" id="valIntensity">82%</span>
+            </div>
+            <input type="range" id="ctrlIntensity" min="20" max="100" value="82" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>Fırça / Parça Boyutu</span>
+              <span class="slider-val" id="valScale">50%</span>
+            </div>
+            <input type="range" id="ctrlScale" min="15" max="100" value="50" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>Renk Canlılığı</span>
+              <span class="slider-val" id="valVibrance">60%</span>
+            </div>
+            <input type="range" id="ctrlVibrance" min="0" max="100" value="60" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>Kağıt / Tuval Dokusu</span>
+              <span class="slider-val" id="valTexture">45%</span>
+            </div>
+            <input type="range" id="ctrlTexture" min="0" max="100" value="45" />
+          </div>
+          <div class="slider-item">
+            <div class="slider-header">
+              <span>Orijinal Renk Koruması</span>
+              <span class="slider-val" id="valPreserve">35%</span>
+            </div>
+            <input type="range" id="ctrlPreserve" min="0" max="100" value="35" />
+          </div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">Tuval Oranı &amp; Çerçeve</div>
+          <div class="ratio-grid" id="ratioGrid">
+            <button class="pill-btn active" data-ratio="orig">Orijinal</button>
+            <button class="pill-btn" data-ratio="1:1">1:1</button>
+            <button class="pill-btn" data-ratio="4:5">4:5</button>
+            <button class="pill-btn" data-ratio="9:16">9:16</button>
+            <button class="pill-btn" data-ratio="16:9">16:9</button>
+          </div>
+          <label style="display: flex; align-items: center; gap: 8px; margin-top: 12px; font-size: 13px; cursor: pointer;">
+            <input type="checkbox" id="ctrlMatte" style="accent-color: var(--accent); width: 16px; height: 16px;" />
+            <span>Paspartu (Galeri Çerçevesi) Ekle</span>
+          </label>
+          <div style="margin-top: 12px;">
+            <div class="section-label">Çıktı Kalitesi</div>
+            <select id="ctrlResolution" class="select-box">
+              <option value="1024">Standart (1024px — Hızlı)</option>
+              <option value="1800">Yüksek HD (1800px)</option>
+              <option value="2600">Baskı / Poster (2600px)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">Tarif Kaydet (Preset)</div>
+          <div style="display: flex; gap: 6px;">
+            <input type="text" id="presetNameInput" class="text-input" placeholder="Tarif adı (ör. Kış Kolajım)" />
+            <button id="savePresetBtn" class="btn btn-secondary">Kaydet</button>
+          </div>
+          <div class="chip-row" id="savedPresetsRow"></div>
+        </div>
+      </div>
+
+      <!-- Tab 5: Gallery -->
+      <div class="tab-content" id="tab-gallery">
+        <div class="section-label">
+          <span>Kaydedilen Eserlerim</span>
+          <span id="galleryCount">0</span>
+        </div>
+        <div id="galleryEmpty" style="text-align: center; padding: 28px 12px; color: var(--text-muted); font-size: 13px;">
+          Henüz kaydedilmiş bir eser yok. Ürettiğiniz eserleri "Kaydet" butonuyla buraya ekleyebilirsiniz.
+        </div>
+        <div class="gallery-grid" id="galleryGrid"></div>
+      </div>
+    </aside>
+  </main>
+
+  <input type="file" id="photoInput" accept="image/*" class="hidden" />
+  <input type="file" id="refInput" accept="image/*" class="hidden" />
+  <input type="file" id="extraInput" accept="image/*" class="hidden" />
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STYLES = [
+      { id: 'collage', name: 'Kağıt Kolajı', desc: 'Yırtık kağıt parçaları ve dergi dokusu', swatch: 'linear-gradient(135deg, #D97757, #E8C547, #3E5C76)' },
+      { id: 'oil', name: 'Yağlı Boya', desc: 'Yönlü kalın impasto fırça darbeleri', swatch: 'linear-gradient(135deg, #2B4570, #E09F3E, #9E2A2B)' },
+      { id: 'watercolor', name: 'Suluboya', desc: 'Akışkan pigment geçişleri ve mürekkep', swatch: 'linear-gradient(135deg, #8ECAE6, #FFB703, #FB8500)' },
+      { id: 'cubism', name: 'Kübizm & Vitray', desc: 'Geometrik çokgen fasetler ve ışık', swatch: 'linear-gradient(135deg, #264653, #2A9D8F, #E76F51)' },
+      { id: 'mixed', name: 'Karışık Teknik', desc: 'Kolaj, boya lekesi ve soyut katmanlar', swatch: 'linear-gradient(135deg, #1D3557, #E63946, #F1FAEE)' },
+      { id: 'popart', name: 'Pop Art Baskı', desc: 'Serigrafi ve halftone noktalar', swatch: 'linear-gradient(135deg, #FF006E, #FFBE0B, #3A86FF)' },
+      { id: 'pointillism', name: 'Noktacılık', desc: 'Titreşen renkli boya benekleri', swatch: 'linear-gradient(135deg, #606C38, #DDA15E, #BC6C25)' },
+      { id: 'charcoal', name: 'Karakalem & Gravür', desc: 'Çapraz tarama ve parşömen dokusu', swatch: 'linear-gradient(135deg, #2B2B2B, #7A756E, #E5DEC9)' }
+    ];
+
+    const state = {
+      sourceImg: null,
+      refImg: null,
+      refPalette: null,
+      extraImgs: [],
+      styleId: 'collage',
+      mixStyleId: 'none',
+      mixAmount: 0,
+      quadMode: false,
+      goldLeaf: false,
+      stickers: false,
+      maxDim: 1024,
+      season: 'none',
+      temp: 0,
+      customPalette: null,
+      seed: Math.floor(Math.random() * 100000),
+      intensity: 82,
+      scale: 50,
+      vibrance: 60,
+      texture: 45,
+      preserve: 35,
+      ratio: 'orig',
+      matte: false,
+      brushActive: false,
+      brushSize: 28,
+      keepSubjectMask: false,
+      hasMask: false
+    };
+
+    const artCanvas = document.getElementById('artCanvas');
+    const originalCanvas = document.getElementById('originalCanvas');
+    const maskCanvas = document.getElementById('maskCanvas');
+    const artCtx = artCanvas.getContext('2d', { willReadFrequently: true });
+    const origCtx = originalCanvas.getContext('2d', { willReadFrequently: true });
+    const maskCtx = maskCanvas.getContext('2d', { willReadFrequently: true });
+
+    const emptyStage = document.getElementById('emptyStage');
+    const canvasFrame = document.getElementById('canvasFrame');
+    const stageToolbar = document.getElementById('stageToolbar');
+    const renderingPill = document.getElementById('renderingPill');
+    const renderingText = document.getElementById('renderingText');
+
+    function createRNG(seed) {
+      let s = seed % 2147483647;
+      if (s <= 0) s += 2147483646;
+      return () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646;
+    }
+
+    function rgbToHsl(r, g, b) {
+      r /= 255; g /= 255; b /= 255;
+      const max = Math.max(r, g, b), min = Math.min(r, g, b);
+      let h = 0, s = 0, l = (max + min) / 2;
+      if (max !== min) {
+        const d = max - min;
+        s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
+        if (max === r) h = (g - b) / d + (g < b ? 6 : 0);
+        else if (max === g) h = (b - r) / d + 2;
+        else h = (r - g) / d + 4;
+        h /= 6;
+      }
+      return [h, s, l];
+    }
+
+    function hslToRgb(h, s, l) {
+      let r, g, b;
+      if (s === 0) r = g = b = l;
+      else {
+        const hue2rgb = (p, q, t) => {
+          if (t < 0) t += 1; if (t > 1) t -= 1;
+          if (t < 1/6) return p + (q - p) * 6 * t;
+          if (t < 1/2) return q;
+          if (t < 2/3) return p + (q - p) * (2/3 - t) * 6;
+          return p;
+        };
+        const q = l < 0.5 ? l * (1 + s) : l + s - l * s;
+        const p = 2 * l - q;
+        r = hue2rgb(p, q, h + 1/3); g = hue2rgb(p, q, h); b = hue2rgb(p, q, h - 1/3);
+      }
+      return [Math.round(r * 255), Math.round(g * 255), Math.round(b * 255)];
+    }
+
+    function extractPaletteFromImage(img, count = 6) {
+      const c = document.createElement('canvas'); c.width = 64; c.height = 64;
+      const cx = c.getContext('2d'); cx.drawImage(img, 0, 0, 64, 64);
+      const data = cx.getImageData(0, 0, 64, 64).data;
+      const samples = [];
+      for (let i = 0; i < data.length; i += 16) samples.push([data[i], data[i+1], data[i+2]]);
+      let centroids = Array.from({ length: count }, (_, k) => samples[Math.floor((k / count) * samples.length)]);
+      for (let iter = 0; iter < 6; iter++) {
+        const clusters = Array.from({ length: count }, () => []);
+        for (const p of samples) {
+          let best = 0, bestD = Infinity;
+          for (let k = 0; k < count; k++) {
+            const d = (p[0]-centroids[k][0])**2 + (p[1]-centroids[k][1])**2 + (p[2]-centroids[k][2])**2;
+            if (d < bestD) { bestD = d; best = k; }
+          }
+          clusters[best].push(p);
+        }
+        for (let k = 0; k < count; k++) {
+          if (clusters[k].length > 0) {
+            const sum = clusters[k].reduce((a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], [0,0,0]);
+            centroids[k] = [Math.round(sum[0]/clusters[k].length), Math.round(sum[1]/clusters[k].length), Math.round(sum[2]/clusters[k].length)];
+          }
+        }
+      }
+      centroids.sort((a, b) => (a[0]*0.299 + a[1]*0.587 + a[2]*0.114) - (b[0]*0.299 + b[1]*0.587 + b[2]*0.114));
+      return centroids;
+    }
+
+    function mapColor(r, g, b, activePalette) {
+      // Temperature shift
+      const tShift = state.temp * 0.9;
+      r = Math.max(0, Math.min(255, r + tShift));
+      b = Math.max(0, Math.min(255, b - tShift));
+
+      // Season color grading
+      if (state.season === 'spring') { g = Math.min(255, g + 14); r = Math.min(255, r + 8); }
+      else if (state.season === 'summer') { r = Math.min(255, r + 20); g = Math.min(255, g + 8); b = Math.max(0, b - 18); }
+      else if (state.season === 'autumn') { r = Math.min(255, r + 26); g = Math.max(0, g - 4); b = Math.max(0, b - 28); }
+      else if (state.season === 'winter') { r = Math.max(0, r - 18); b = Math.min(255, b + 24); }
+
+      const vib = (state.vibrance - 50) / 80;
+      let [h, s, l] = rgbToHsl(r, g, b);
+      s = Math.max(0, Math.min(1, s * (1 + vib)));
+      let [nr, ng, nb] = hslToRgb(h, s, l);
+
+      if (activePalette && activePalette.length > 0) {
+        const lum = (nr * 0.299 + ng * 0.587 + nb * 0.114) / 255;
+        const idx = Math.min(activePalette.length - 1, Math.floor(lum * activePalette.length));
+        const target = activePalette[idx];
+        const blend = 1 - (state.preserve / 100);
+        nr = Math.round(nr * (1 - blend) + target[0] * blend);
+        ng = Math.round(ng * (1 - blend) + target[1] * blend);
+        nb = Math.round(nb * (1 - blend) + target[2] * blend);
+      }
+      return [nr, ng, nb];
+    }
+
+    function parseStylePrompt(text) {
+      const t = text.toLowerCase();
+      let styleId = state.styleId;
+      if (/kolaj|collage|gazete|dergi|kağıt|paper|kesik/.test(t)) styleId = 'collage';
+      else if (/yağlı|yagli|oil|impasto|van gogh|fırça|tuval/.test(t)) styleId = 'oil';
+      else if (/suluboya|watercolor|mürekkep|ink|akışkan/.test(t)) styleId = 'watercolor';
+      else if (/kübizm|kubizm|cubis|vitray|mozaik|mosaic|geometrik/.test(t)) styleId = 'cubism';
+      else if (/pop art|warhol|komik|baskı|serigrafi|halftone/.test(t)) styleId = 'popart';
+      else if (/nokta|pointil|seurat|benek/.test(t)) styleId = 'pointillism';
+      else if (/karakalem|eskiz|sketch|charcoal|gravür|çizim/.test(t)) styleId = 'charcoal';
+      else if (/karışık|karisik|mixed|soyut|abstract/.test(t)) styleId = 'mixed';
+
+      let palette = null;
+      if (/van gogh|gece|night|altın|altin/.test(t)) palette = [[14,26,56],[29,58,107],[65,108,158],[218,165,32],[244,211,94],[250,240,202]];
+      else if (/neon|cyberpunk|synth/.test(t)) palette = [[18,12,36],[86,11,173],[247,37,133],[76,201,240],[255,214,10],[240,245,255]];
+      else if (/pastel|yumuşak|bahar/.test(t)) palette = [[92,84,112],[181,131,141],[229,152,155],[255,180,162],[181,226,250],[249,245,235]];
+      else if (/vintage|retro|toprak|sonbahar/.test(t)) palette = [[45,35,28],[107,68,35],[164,90,42],[212,163,115],[233,216,166],[246,240,224]];
+      else if (/siyah beyaz|monokrom/.test(t)) palette = [[20,20,20],[65,65,65],[120,120,120],[180,180,180],[225,225,225],[248,248,248]];
+      return { styleId, palette };
+    }
+
+    function generateSampleImage(type) {
+      const c = document.createElement('canvas'); c.width = 900; c.height = 675;
+      const ctx = c.getContext('2d');
+      if (type === 'coast') {
+        const sky = ctx.createLinearGradient(0,0,0,380);
+        sky.addColorStop(0,'#2B5876'); sky.addColorStop(0.6,'#E88D67'); sky.addColorStop(1,'#F9C784');
+        ctx.fillStyle = sky; ctx.fillRect(0,0,900,380);
+        ctx.fillStyle = '#FFF3B0'; ctx.beginPath(); ctx.arc(640,210,62,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#4A4E69'; ctx.beginPath(); ctx.moveTo(0,360); ctx.quadraticCurveTo(220,250,480,340); ctx.quadraticCurveTo(700,280,900,350); ctx.lineTo(900,400); ctx.lineTo(0,400); ctx.fill();
+        const sea = ctx.createLinearGradient(0,360,0,675); sea.addColorStop(0,'#1D6A87'); sea.addColorStop(1,'#0F3D52');
+        ctx.fillStyle = sea; ctx.fillRect(0,360,900,315);
+        for (let y=370; y<650; y+=14) { ctx.fillStyle='rgba(255,224,130,0.45)'; const w=110-(y-370)*0.25; ctx.fillRect(640-w/2+Math.sin(y)*12,y,w,5); }
+        ctx.fillStyle = '#22223B'; ctx.beginPath(); ctx.moveTo(0,420); ctx.lineTo(260,520); ctx.lineTo(310,675); ctx.lineTo(0,675); ctx.fill();
+        ctx.fillStyle = '#1B4332'; ctx.beginPath(); ctx.ellipse(120,390,24,110,0,0,Math.PI*2); ctx.fill();
+      } else if (type === 'portrait') {
+        const bg = ctx.createLinearGradient(0,0,900,675); bg.addColorStop(0,'#D4A373'); bg.addColorStop(1,'#8C4A32');
+        ctx.fillStyle = bg; ctx.fillRect(0,0,900,675);
+        ctx.fillStyle = 'rgba(254,250,224,0.35)'; ctx.beginPath(); ctx.moveTo(550,0); ctx.lineTo(900,0); ctx.lineTo(900,675); ctx.lineTo(350,675); ctx.fill();
+        ctx.fillStyle = '#283618'; ctx.beginPath(); ctx.ellipse(450,650,240,190,0,Math.PI,0); ctx.fill();
+        ctx.fillStyle = '#E6B89C'; ctx.fillRect(410,410,80,110); ctx.beginPath(); ctx.ellipse(450,300,115,145,0,0,Math.PI*2); ctx.fill();
+        ctx.fillStyle = '#1D1E2C'; ctx.beginPath(); ctx.ellipse(450,210,175,42,-0.08,0,Math.PI*2); ctx.fill();
+        ctx.beginPath(); ctx.ellipse(450,175,105,65,-0.05,Math.PI,0); ctx.fill();
+      } else {
+        ctx.fillStyle = '#2B2D42'; ctx.fillRect(0,0,900,460); ctx.fillStyle = '#8D6E63'; ctx.fillRect(0,460,900,215);
+        const vase = ctx.createLinearGradient(340,260,500,480); vase.addColorStop(0,'#48CAE4'); vase.addColorStop(1,'#023E8A');
+        ctx.fillStyle = vase; ctx.beginPath(); ctx.ellipse(420,390,85,115,0,0,Math.PI*2); ctx.fill(); ctx.fillRect(385,230,70,70);
+        const colors = ['#E63946','#FFB703','#FB8500','#F1FAEE','#E07A5F'];
+        [[360,180],[430,140],[490,190],[390,220],[460,235],[420,185]].forEach(([x,y],i)=>{
+          ctx.strokeStyle='#52B788'; ctx.lineWidth=6; ctx.beginPath(); ctx.moveTo(420,250); ctx.lineTo(x,y); ctx.stroke();
+          ctx.fillStyle=colors[i%colors.length]; ctx.beginPath(); ctx.arc(x,y,36,0,Math.PI*2); ctx.fill();
+          ctx.fillStyle='#FFD166'; ctx.beginPath(); ctx.arc(x,y,11,0,Math.PI*2); ctx.fill();
+        });
+      }
+      const img = new Image();
+      img.onload = () => loadSourceImage(img);
+      img.src = c.toDataURL('image/jpeg', 0.92);
+    }
+
+    function loadSourceImage(img) {
+      state.sourceImg = img;
+      emptyStage.classList.add('hidden');
+      canvasFrame.classList.remove('hidden');
+      stageToolbar.classList.remove('hidden');
+      document.getElementById('downloadBtn').disabled = false;
+      clearMask();
+      renderArtwork();
+    }
+
+    function getTargetDimensions() {
+      const maxDim = state.maxDim || 1024;
+      let sw = state.sourceImg.naturalWidth || state.sourceImg.width;
+      let sh = state.sourceImg.naturalHeight || state.sourceImg.height;
+      if (state.ratio === '1:1') { const m = Math.min(sw, sh); sw = m; sh = m; }
+      else if (state.ratio === '4:5') { if (sw / sh > 0.8) sw = sh * 0.8; else sh = sw / 0.8; }
+      else if (state.ratio === '9:16') { if (sw / sh > 9/16) sw = sh * (9/16); else sh = sw / (9/16); }
+      else if (state.ratio === '16:9') { if (sw / sh > 16/9) sw = sh * (16/9); else sh = sw / (16/9); }
+      const scale = maxDim > 1024 ? (maxDim / Math.max(sw, sh)) : Math.min(1, maxDim / Math.max(sw, sh));
+      return { w: Math.round(sw * scale), h: Math.round(sh * scale), cropW: sw, cropH: sh };
+    }
+
+    function renderStyleToCanvas(targetCtx, styleId, off, imgData, w, h, palette, rng) {
+      switch (styleId) {
+        case 'collage': renderCollage(targetCtx, off, imgData, w, h, palette, rng); break;
+        case 'oil': renderOilPainting(targetCtx, imgData, w, h, palette, rng); break;
+        case 'watercolor': renderWatercolor(targetCtx, off, imgData, w, h, palette, rng); break;
+        case 'cubism': renderCubism(targetCtx, imgData, w, h, palette, rng); break;
+        case 'mixed': renderMixedMedia(targetCtx, off, imgData, w, h, palette, rng); break;
+        case 'popart': renderPopArt(targetCtx, imgData, w, h, palette); break;
+        case 'pointillism': renderPointillism(targetCtx, imgData, w, h, palette, rng); break;
+        case 'charcoal': renderCharcoal(targetCtx, imgData, w, h); break;
+      }
+    }
+
+    function renderArtwork(label = 'Sanat eseri işleniyor...') {
+      if (!state.sourceImg) return;
+      renderingText.textContent = label;
+      renderingPill.classList.add('active');
+
+      requestAnimationFrame(() => {
+        setTimeout(() => {
+          const { w, h, cropW, cropH } = getTargetDimensions();
+          const pad = state.matte ? Math.round(Math.min(w, h) * 0.06) : 0;
+          const totalW = w + pad * 2;
+          const totalH = h + pad * 2;
+
+          artCanvas.width = totalW; artCanvas.height = totalH;
+          originalCanvas.width = totalW; originalCanvas.height = totalH;
+          if (maskCanvas.width !== totalW || maskCanvas.height !== totalH) {
+            maskCanvas.width = totalW; maskCanvas.height = totalH;
+          }
+
+          document.getElementById('resolutionInfo').textContent = `${totalW} × ${totalH}`;
+          const styleObj = STYLES.find(s => s.id === state.styleId);
+          document.getElementById('activeStyleBadge').textContent = styleObj ? styleObj.name : state.styleId;
+
+          const srcW = state.sourceImg.naturalWidth || state.sourceImg.width;
+          const srcH = state.sourceImg.naturalHeight || state.sourceImg.height;
+          const sx = (srcW - cropW) / 2, sy = (srcH - cropH) / 2;
+
+          const off = document.createElement('canvas'); off.width = w; off.height = h;
+          const offCtx = off.getContext('2d', { willReadFrequently: true });
+          offCtx.drawImage(state.sourceImg, sx, sy, cropW, cropH, 0, 0, w, h);
+
+          origCtx.fillStyle = '#F7F4EC'; origCtx.fillRect(0, 0, totalW, totalH);
+          origCtx.drawImage(off, pad, pad);
+
+          artCtx.fillStyle = '#F7F4EC'; artCtx.fillRect(0, 0, totalW, totalH);
+          artCtx.save();
+          artCtx.translate(pad, pad);
+          artCtx.beginPath(); artCtx.rect(0, 0, w, h); artCtx.clip();
+
+          const imgData = offCtx.getImageData(0, 0, w, h).data;
+          const activePalette = state.refPalette || state.customPalette;
+          const rng = createRNG(state.seed);
+
+          if (state.quadMode) {
+            const palettes = [
+              [[25,20,45],[230,57,70],[255,190,11],[241,250,238]],
+              [[16,0,43],[157,78,221],[255,109,0],[255,214,10]],
+              [[10,54,157],[68,123,190],[146,204,221],[244,241,222]],
+              [[43,45,66],[217,4,41],[237,242,244],[141,153,174]]
+            ];
+            const hw = Math.floor(w / 2), hh = Math.floor(h / 2);
+            const qOff = document.createElement('canvas'); qOff.width = hw; qOff.height = hh;
+            const qCtx = qOff.getContext('2d', { willReadFrequently: true });
+            qCtx.drawImage(off, 0, 0, hw, hh);
+            const qData = qCtx.getImageData(0, 0, hw, hh).data;
+            for (let q = 0; q < 4; q++) {
+              const qx = (q % 2) * hw, qy = Math.floor(q / 2) * hh;
+              artCtx.save(); artCtx.translate(qx, qy);
+              artCtx.beginPath(); artCtx.rect(0, 0, hw, hh); artCtx.clip();
+              renderStyleToCanvas(artCtx, state.styleId, qOff, qData, hw, hh, palettes[q], createRNG(state.seed + q * 99));
+              artCtx.restore();
+            }
+          } else {
+            renderStyleToCanvas(artCtx, state.styleId, off, imgData, w, h, activePalette, rng);
+            // Style Mixer
+            if (state.mixStyleId !== 'none' && state.mixAmount > 0) {
+              const mixC = document.createElement('canvas'); mixC.width = w; mixC.height = h;
+              const mixCtx = mixC.getContext('2d', { willReadFrequently: true });
+              renderStyleToCanvas(mixCtx, state.mixStyleId, off, imgData, w, h, activePalette, createRNG(state.seed + 777));
+              artCtx.globalAlpha = state.mixAmount / 100;
+              artCtx.drawImage(mixC, 0, 0);
+              artCtx.globalAlpha = 1;
+            }
+          }
+
+          // Multi-photo extra collage cutouts
+          if (state.extraImgs.length > 0) {
+            state.extraImgs.forEach((ex, i) => {
+              const exW = w * (0.24 + (rng() * 0.14));
+              const exH = exW * (ex.height / ex.width);
+              const exX = w * (0.15 + rng() * 0.65);
+              const exY = h * (0.15 + rng() * 0.65);
+              artCtx.save();
+              artCtx.translate(exX, exY);
+              artCtx.rotate((rng() - 0.5) * 0.45);
+              artCtx.shadowColor = 'rgba(0,0,0,0.32)'; artCtx.shadowBlur = 12; artCtx.shadowOffsetY = 4;
+              artCtx.fillStyle = '#FAF6EE';
+              artCtx.fillRect(-exW/2 - 6, -exH/2 - 6, exW + 12, exH + 12);
+              artCtx.shadowColor = 'transparent';
+              artCtx.drawImage(ex, -exW/2, -exH/2, exW, exH);
+              artCtx.restore();
+            });
+          }
+
+          // Blend with original
+          if (state.intensity < 100) {
+            artCtx.globalAlpha = (100 - state.intensity) / 140;
+            artCtx.drawImage(off, 0, 0);
+            artCtx.globalAlpha = 1;
+          }
+
+          // Keep Subject Mask (restore original pixels inside painted mask)
+          if (state.keepSubjectMask && state.hasMask) {
+            const mData = maskCtx.getImageData(pad, pad, w, h).data;
+            const oData = offCtx.getImageData(0, 0, w, h).data;
+            const aImg = artCtx.getImageData(pad, pad, w, h);
+            const aData = aImg.data;
+            for (let i = 0; i < mData.length; i += 4) {
+              if (mData[i+3] > 20) {
+                const alpha = Math.min(1, mData[i+3] / 180);
+                aData[i] = Math.round(aData[i] * (1 - alpha) + oData[i] * alpha);
+                aData[i+1] = Math.round(aData[i+1] * (1 - alpha) + oData[i+1] * alpha);
+                aData[i+2] = Math.round(aData[i+2] * (1 - alpha) + oData[i+2] * alpha);
+              }
+            }
+            artCtx.putImageData(aImg, pad, pad);
+          }
+
+          // Gold Leaf Flecks
+          if (state.goldLeaf) {
+            for (let i = 0; i < 48; i++) {
+              const gx = rng() * w, gy = rng() * h, gs = 4 + rng() * 14;
+              artCtx.save(); artCtx.translate(gx, gy); artCtx.rotate(rng() * Math.PI);
+              artCtx.fillStyle = rng() > 0.4 ? 'rgba(218, 175, 55, 0.78)' : 'rgba(248, 224, 120, 0.85)';
+              artCtx.fillRect(-gs/2, -gs/3, gs, gs*0.6);
+              artCtx.restore();
+            }
+          }
+
+          // Collage Tape, Vintage Stamp & Artist Seal
+          if (state.stickers) {
+            // Washi / masking tape strips at corners
+            const tapes = [
+              { x: w * (0.08 + rng()*0.12), y: h * (0.08 + rng()*0.1), a: -0.45 + rng()*0.2 },
+              { x: w * (0.8 + rng()*0.12), y: h * (0.82 + rng()*0.1), a: -0.35 + rng()*0.3 }
+            ];
+            tapes.forEach(tp => {
+              artCtx.save(); artCtx.translate(tp.x, tp.y); artCtx.rotate(tp.a);
+              artCtx.fillStyle = 'rgba(244, 232, 198, 0.72)';
+              artCtx.fillRect(-w*0.07, -12, w*0.14, 24);
+              artCtx.strokeStyle = 'rgba(180, 165, 130, 0.35)';
+              artCtx.strokeRect(-w*0.07, -12, w*0.14, 24);
+              artCtx.restore();
+            });
+
+            // Vintage postage stamp
+            const sx = w * (0.76 + rng()*0.1), sy = h * (0.12 + rng()*0.12);
+            artCtx.save(); artCtx.translate(sx, sy); artCtx.rotate((rng()-0.5)*0.25);
+            artCtx.fillStyle = 'rgba(250, 245, 235, 0.9)';
+            artCtx.shadowColor = 'rgba(0,0,0,0.2)'; artCtx.shadowBlur = 6;
+            artCtx.fillRect(-26, -32, 52, 64);
+            artCtx.shadowColor = 'transparent';
+            artCtx.strokeStyle = '#B84A27'; artCtx.lineWidth = 1.5;
+            artCtx.strokeRect(-21, -27, 42, 54);
+            artCtx.fillStyle = '#B84A27'; artCtx.font = 'bold 9px sans-serif'; artCtx.textAlign = 'center';
+            artCtx.fillText('ATÖLYE', 0, -10);
+            artCtx.font = 'italic 11px Georgia, serif';
+            artCtx.fillText('2026', 0, 10);
+            artCtx.restore();
+
+            // Artist red seal bottom-left
+            artCtx.save();
+            artCtx.translate(w * 0.08, h * 0.91);
+            artCtx.fillStyle = 'rgba(184, 74, 39, 0.85)';
+            artCtx.fillRect(-14, -14, 28, 28);
+            artCtx.fillStyle = '#FAF6EE';
+            artCtx.font = 'bold 14px Georgia, serif';
+            artCtx.textAlign = 'center'; artCtx.textBaseline = 'middle';
+            artCtx.fillText('A', 0, 1);
+            artCtx.restore();
+          }
+
+          // Season atmospheric particles
+          if (state.season === 'winter') {
+            for (let i = 0; i < 160; i++) {
+              artCtx.fillStyle = `rgba(255,255,255,${0.35 + rng()*0.55})`;
+              artCtx.beginPath(); artCtx.arc(rng()*w, rng()*h, 1.2 + rng()*2.8, 0, Math.PI*2); artCtx.fill();
+            }
+          } else if (state.season === 'autumn') {
+            const leaves = ['#C85A32', '#E09F3E', '#9E2A2B', '#D4A373'];
+            for (let i = 0; i < 45; i++) {
+              artCtx.save(); artCtx.translate(rng()*w, rng()*h); artCtx.rotate(rng()*Math.PI);
+              artCtx.fillStyle = leaves[i % leaves.length];
+              artCtx.beginPath(); artCtx.ellipse(0, 0, 5, 2.5, 0, 0, Math.PI*2); artCtx.fill();
+              artCtx.restore();
+            }
+          } else if (state.season === 'spring') {
+            for (let i = 0; i < 40; i++) {
+              artCtx.fillStyle = 'rgba(255, 192, 203, 0.7)';
+              artCtx.beginPath(); artCtx.arc(rng()*w, rng()*h, 2 + rng()*2.5, 0, Math.PI*2); artCtx.fill();
+            }
+          }
+
+          if (state.texture > 0) applyPaperTexture(artCtx, w, h, state.texture / 100, rng);
+          artCtx.restore();
+
+          if (state.matte) {
+            artCtx.strokeStyle = 'rgba(30,28,26,0.12)'; artCtx.lineWidth = 2; artCtx.strokeRect(pad, pad, w, h);
+          }
+
+          renderingPill.classList.remove('active');
+        }, 16);
+      });
+    }
+
+    function samplePixel(data, w, h, x, y) {
+      const ix = Math.max(0, Math.min(w - 1, Math.floor(x)));
+      const iy = Math.max(0, Math.min(h - 1, Math.floor(y)));
+      const idx = (iy * w + ix) * 4;
+      return [data[idx], data[idx+1], data[idx+2]];
+    }
+
+    function renderCollage(ctx, off, data, w, h, palette, rng) {
+      ctx.fillStyle = '#EAE3D2'; ctx.fillRect(0, 0, w, h);
+      const pieceScale = 24 + (state.scale / 100) * 65;
+      const cols = Math.ceil(w / pieceScale) + 2, rows = Math.ceil(h / pieceScale) + 2;
+      const pieces = [];
+      for (let r = 0; r < rows; r++) for (let c = 0; c < cols; c++) {
+        pieces.push({ cx: c*pieceScale+(rng()-0.5)*pieceScale*0.5, cy: r*pieceScale+(rng()-0.5)*pieceScale*0.5, pw: pieceScale*(1.1+rng()*0.7), ph: pieceScale*(1.1+rng()*0.7), rot: (rng()-0.5)*0.35 });
+      }
+      for (let i = pieces.length - 1; i > 0; i--) { const j = Math.floor(rng()*(i+1)); [pieces[i], pieces[j]] = [pieces[j], pieces[i]]; }
+      for (const p of pieces) {
+        const [r, g, b] = samplePixel(data, w, h, p.cx, p.cy);
+        const [mr, mg, mb] = mapColor(r, g, b, palette);
+        ctx.save(); ctx.translate(p.cx, p.cy); ctx.rotate(p.rot);
+        ctx.beginPath(); const hw = p.pw/2, hh = p.ph/2;
+        ctx.moveTo(-hw, -hh);
+        for (let i=1; i<=4; i++) ctx.lineTo(-hw+(p.pw*i)/4, -hh+(rng()-0.5)*6);
+        for (let i=1; i<=4; i++) ctx.lineTo(hw+(rng()-0.5)*6, -hh+(p.ph*i)/4);
+        for (let i=1; i<=4; i++) ctx.lineTo(hw-(p.pw*i)/4, hh+(rng()-0.5)*6);
+        for (let i=1; i<=4; i++) ctx.lineTo(-hw+(rng()-0.5)*6, hh-(p.ph*i)/4);
+        ctx.closePath();
+        ctx.shadowColor = 'rgba(20,16,12,0.24)'; ctx.shadowBlur = 7; ctx.shadowOffsetX = 2; ctx.shadowOffsetY = 3;
+        if (rng() > 0.35) {
+          ctx.save(); ctx.clip(); ctx.drawImage(off, p.cx-hw, p.cy-hh, p.pw, p.ph, -hw, -hh, p.pw, p.ph);
+          ctx.fillStyle = `rgba(${mr},${mg},${mb}, 0.35)`; ctx.fillRect(-hw, -hh, p.pw, p.ph); ctx.restore();
+        } else { ctx.fillStyle = `rgb(${mr},${mg},${mb})`; ctx.fill(); }
+        ctx.shadowColor = 'transparent'; ctx.strokeStyle = 'rgba(255,252,245,0.55)'; ctx.lineWidth = 1.2; ctx.stroke(); ctx.restore();
+      }
+    }
+
+    function renderOilPainting(ctx, data, w, h, palette, rng) {
+      ctx.fillStyle = '#24201C'; ctx.fillRect(0, 0, w, h);
+      const brushSize = 6 + (state.scale / 100) * 22;
+      const count = Math.floor((w * h) / (brushSize * 2.3));
+      for (let i = 0; i < count; i++) {
+        const x = rng() * w, y = rng() * h;
+        const [r, g, b] = samplePixel(data, w, h, x, y);
+        const [mr, mg, mb] = mapColor(r, g, b, palette);
+        const [r2, g2, b2] = samplePixel(data, w, h, x+3, y);
+        const [r3, g3, b3] = samplePixel(data, w, h, x, y+3);
+        const angle = Math.atan2((r3+g3+b3)-(r+g+b), (r2+g2+b2)-(r+g+b)) + Math.PI/2 + (rng()-0.5)*0.35;
+        const len = brushSize*(1.2+rng()*1.1), thick = brushSize*(0.35+rng()*0.3);
+        ctx.save(); ctx.translate(x, y); ctx.rotate(angle);
+        ctx.fillStyle = `rgb(${mr},${mg},${mb})`;
+        ctx.beginPath(); ctx.ellipse(0, 0, len/2, thick/2, 0, 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = `rgba(${Math.min(255,mr+35)},${Math.min(255,mg+35)},${Math.min(255,mb+35)}, 0.32)`;
+        ctx.beginPath(); ctx.ellipse(-1, -1, len/2.6, thick/4, 0, 0, Math.PI*2); ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    function renderWatercolor(ctx, off, data, w, h, palette, rng) {
+      ctx.fillStyle = '#FAF6ED'; ctx.fillRect(0, 0, w, h);
+      const washSize = 18 + (state.scale / 100) * 42;
+      const count = Math.floor((w * h) / (washSize * 4.5));
+      for (let i = 0; i < count; i++) {
+        const x = rng()*w, y = rng()*h;
+        const [r, g, b] = samplePixel(data, w, h, x, y);
+        const [mr, mg, mb] = mapColor(r, g, b, palette);
+        const rad = washSize*(0.6+rng()*0.9);
+        const grad = ctx.createRadialGradient(x, y, rad*0.1, x, y, rad);
+        grad.addColorStop(0, `rgba(${mr},${mg},${mb}, 0.22)`);
+        grad.addColorStop(0.75, `rgba(${mr},${mg},${mb}, 0.28)`);
+        grad.addColorStop(1, `rgba(${mr},${mg},${mb}, 0)`);
+        ctx.fillStyle = grad; ctx.beginPath(); ctx.arc(x, y, rad, 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    function renderCubism(ctx, data, w, h, palette, rng) {
+      const cell = 20 + (state.scale / 100) * 55;
+      const cols = Math.ceil(w/cell)+1, rows = Math.ceil(h/cell)+1, pts = [];
+      for (let r=0; r<=rows; r++) {
+        pts[r] = [];
+        for (let c=0; c<=cols; c++) pts[r][c] = [c*cell+((c===0||c===cols)?0:(rng()-0.5)*cell*0.75), r*cell+((r===0||r===rows)?0:(rng()-0.5)*cell*0.75)];
+      }
+      for (let r=0; r<rows; r++) for (let c=0; c<cols; c++) {
+        const p1=pts[r][c], p2=pts[r][c+1], p3=pts[r+1][c+1], p4=pts[r+1][c];
+        const tris = rng()>0.5 ? [[p1,p2,p3],[p1,p3,p4]] : [[p1,p2,p4],[p2,p3,p4]];
+        for (const tri of tris) {
+          const cx=(tri[0][0]+tri[1][0]+tri[2][0])/3, cy=(tri[0][1]+tri[1][1]+tri[2][1])/3;
+          const [cr,cg,cb]=samplePixel(data,w,h,cx,cy); const [mr,mg,mb]=mapColor(cr,cg,cb,palette);
+          ctx.beginPath(); ctx.moveTo(tri[0][0],tri[0][1]); ctx.lineTo(tri[1][0],tri[1][1]); ctx.lineTo(tri[2][0],tri[2][1]); ctx.closePath();
+          ctx.fillStyle=`rgb(${mr},${mg},${mb})`; ctx.fill();
+          ctx.strokeStyle='rgba(24,22,20,0.32)'; ctx.lineWidth=1.2; ctx.stroke();
+        }
+      }
+    }
+
+    function renderMixedMedia(ctx, off, data, w, h, palette, rng) {
+      renderOilPainting(ctx, data, w, h, palette, rng);
+      for (let i=0; i<22; i++) {
+        const x=rng()*w, y=rng()*h;
+        const [r,g,b]=samplePixel(data,w,h,x,y); const [mr,mg,mb]=mapColor(r,g,b,palette);
+        const size=25+rng()*85;
+        ctx.save(); ctx.translate(x,y); ctx.rotate((rng()-0.5)*Math.PI); ctx.globalAlpha=0.45+rng()*0.35;
+        ctx.fillStyle=`rgb(${mr},${mg},${mb})`;
+        if (i%2===0) { ctx.beginPath(); ctx.arc(0,0,size/2,0,Math.PI*2); ctx.fill(); }
+        else ctx.fillRect(-size/2,-size/4,size,size/2);
+        ctx.restore();
+      }
+      ctx.globalAlpha = 1;
+    }
+
+    function renderPopArt(ctx, data, w, h, palette) {
+      const popPal = palette || [[25,20,45],[230,57,70],[255,190,11],[58,134,255],[241,250,238]];
+      ctx.fillStyle = '#F7F3E9'; ctx.fillRect(0,0,w,h);
+      const dotSpacing = Math.max(5, Math.round(5 + (state.scale / 100) * 10));
+      for (let y=0; y<h; y+=dotSpacing) for (let x=0; x<w; x+=dotSpacing) {
+        const [r,g,b]=samplePixel(data,w,h,x,y);
+        const lum=(r*0.299+g*0.587+b*0.114)/255;
+        const col=popPal[Math.min(popPal.length-1, Math.floor(lum*popPal.length))];
+        ctx.fillStyle=`rgb(${col[0]},${col[1]},${col[2]})`;
+        ctx.beginPath(); ctx.arc(x+dotSpacing/2, y+dotSpacing/2, Math.max(1.2,(dotSpacing*0.56)*(1.15-lum*0.75)), 0, Math.PI*2); ctx.fill();
+      }
+    }
+
+    function renderPointillism(ctx, data, w, h, palette, rng) {
+      ctx.fillStyle = '#F4EFE4'; ctx.fillRect(0,0,w,h);
+      const dotR = 2.5 + (state.scale / 100) * 6.5;
+      const count = Math.floor((w * h) / (dotR * dotR * 0.85));
+      for (let i=0; i<count; i++) {
+        const x=rng()*w, y=rng()*h;
+        const [r,g,b]=samplePixel(data,w,h,x,y); const [mr,mg,mb]=mapColor(r,g,b,palette);
+        ctx.fillStyle=`rgb(${mr},${mg},${mb})`;
+        ctx.beginPath(); ctx.arc(x,y,dotR*(0.6+rng()*0.6),0,Math.PI*2); ctx.fill();
+      }
+    }
+
+    function renderCharcoal(ctx, data, w, h) {
+      ctx.fillStyle = '#F3ECE0'; ctx.fillRect(0,0,w,h);
+      const step = Math.max(4, Math.round(4 + (state.scale / 100) * 6));
+      ctx.lineCap = 'round';
+      for (let y=0; y<h; y+=step) for (let x=0; x<w; x+=step) {
+        const [r,g,b]=samplePixel(data,w,h,x,y);
+        const darkness = 1 - (r*0.299+g*0.587+b*0.114)/255;
+        if (darkness < 0.15) continue;
+        ctx.strokeStyle=`rgba(34,30,28,${Math.min(0.85,darkness*0.9)})`; ctx.lineWidth=0.8+darkness*1.4;
+        const len=step*(0.9+darkness*1.2);
+        ctx.beginPath(); ctx.moveTo(x-len/2,y+len/2); ctx.lineTo(x+len/2,y-len/2); ctx.stroke();
+      }
+    }
+
+    function applyPaperTexture(ctx, w, h, amount, rng) {
+      const img = ctx.getImageData(0, 0, w, h), d = img.data, str = amount * 26;
+      for (let i=0; i<d.length; i+=4) {
+        const n = (rng() - 0.5) * str;
+        d[i]=Math.max(0,Math.min(255,d[i]+n)); d[i+1]=Math.max(0,Math.min(255,d[i+1]+n)); d[i+2]=Math.max(0,Math.min(255,d[i+2]+n));
+      }
+      ctx.putImageData(img, 0, 0);
+    }
+
+    // =========================================================================
+    // INTERACTIVE BRUSH MASKING & OFFLINE PATCH INPAINTING
+    // =========================================================================
+    let isDrawingMask = false;
+    function getCanvasCoords(e) {
+      const rect = maskCanvas.getBoundingClientRect();
+      const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+      const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+      return {
+        x: (clientX - rect.left) * (maskCanvas.width / rect.width),
+        y: (clientY - rect.top) * (maskCanvas.height / rect.height)
+      };
+    }
+
+    function drawMaskPoint(x, y) {
+      maskCtx.fillStyle = 'rgba(217, 74, 39, 0.48)';
+      maskCtx.beginPath();
+      maskCtx.arc(x, y, state.brushSize, 0, Math.PI * 2);
+      maskCtx.fill();
+      state.hasMask = true;
+    }
+
+    maskCanvas.addEventListener('mousedown', (e) => { if (!state.brushActive) return; isDrawingMask = true; const p = getCanvasCoords(e); drawMaskPoint(p.x, p.y); });
+    maskCanvas.addEventListener('mousemove', (e) => { if (!isDrawingMask) return; const p = getCanvasCoords(e); drawMaskPoint(p.x, p.y); });
+    window.addEventListener('mouseup', () => { isDrawingMask = false; });
+    maskCanvas.addEventListener('touchstart', (e) => { if (!state.brushActive) return; e.preventDefault(); isDrawingMask = true; const p = getCanvasCoords(e); drawMaskPoint(p.x, p.y); });
+    maskCanvas.addEventListener('touchmove', (e) => { if (!isDrawingMask) return; e.preventDefault(); const p = getCanvasCoords(e); drawMaskPoint(p.x, p.y); });
+
+    function clearMask() {
+      maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
+      state.hasMask = false;
+      state.keepSubjectMask = false;
+    }
+
+    document.getElementById('toggleBrushBtn').addEventListener('click', (e) => {
+      state.brushActive = !state.brushActive;
+      canvasFrame.classList.toggle('brush-active', state.brushActive);
+      e.target.textContent = state.brushActive ? 'Fırçayı Kapat' : 'Fırçayı Aç';
+      e.target.classList.toggle('btn-primary', state.brushActive);
+      e.target.classList.toggle('btn-secondary', !state.brushActive);
+    });
+
+    document.getElementById('clearMaskBtn').addEventListener('click', () => { clearMask(); renderArtwork(); });
+    document.getElementById('ctrlBrush').addEventListener('input', (e) => {
+      state.brushSize = Number(e.target.value);
+      document.getElementById('valBrush').textContent = `${state.brushSize}px`;
+    });
+
+    document.getElementById('keepSubjectBtn').addEventListener('click', () => {
+      if (!state.hasMask) return showToast('Önce fırça ile bir alan boyayın');
+      state.keepSubjectMask = true;
+      renderArtwork();
+      showToast('Seçili özne orijinal olarak korundu');
+    });
+
+    // Offline Neighbor-Diffusion Patch Inpainting (replaces masked area on sourceImg)
+    document.getElementById('localEraseBtn').addEventListener('click', () => {
+      if (!state.sourceImg || !state.hasMask) return showToast('Önce silinecek alanı fırçayla boyayın');
+      const w = maskCanvas.width, h = maskCanvas.height;
+      const c = document.createElement('canvas'); c.width = w; c.height = h;
+      const cx = c.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(state.sourceImg, 0, 0, w, h);
+      const img = cx.getImageData(0, 0, w, h);
+      const d = img.data;
+      const m = maskCtx.getImageData(0, 0, w, h).data;
+
+      // Iterative inward diffusion from unmasked boundary
+      const masked = new Uint8Array(w * h);
+      for (let i = 0; i < w * h; i++) if (m[i * 4 + 3] > 20) masked[i] = 1;
+
+      for (let pass = 0; pass < 36; pass++) {
+        for (let y = 1; y < h - 1; y++) {
+          for (let x = 1; x < w - 1; x++) {
+            const idx = y * w + x;
+            if (!masked[idx]) continue;
+            let sr = 0, sg = 0, sb = 0, cnt = 0;
+            const nbs = [idx-1, idx+1, idx-w, idx+w];
+            for (const n of nbs) {
+              if (!masked[n] || pass > 2) {
+                sr += d[n*4]; sg += d[n*4+1]; sb += d[n*4+2]; cnt++;
+              }
+            }
+            if (cnt > 0) {
+              d[idx*4] = sr / cnt; d[idx*4+1] = sg / cnt; d[idx*4+2] = sb / cnt;
+            }
+          }
+        }
+      }
+      cx.putImageData(img, 0, 0);
+      const newImg = new Image();
+      newImg.onload = () => {
+        state.sourceImg = newImg;
+        clearMask();
+        renderArtwork();
+        showToast('Seçili alan çevre dokusuyla temizlendi');
+      };
+      newImg.src = c.toDataURL('image/png');
+    });
+
+    // =========================================================================
+    // AI GENERATIVE EDITING (GEMINI IMAGE EDIT)
+    // =========================================================================
+    document.querySelectorAll('.ai-chip').forEach(c => {
+      c.addEventListener('click', () => { document.getElementById('aiEditPrompt').value = c.dataset.ai; });
+    });
+
+    const savedKey = localStorage.getItem('atolye_gemini_key') || '';
+    document.getElementById('geminiKeyInput').value = savedKey;
+    document.getElementById('geminiKeyInput').addEventListener('change', (e) => {
+      localStorage.setItem('atolye_gemini_key', e.target.value.trim());
+    });
+
+    document.getElementById('runAiEditBtn').addEventListener('click', async () => {
+      if (!state.sourceImg) return showToast('Önce bir fotoğraf yükleyin');
+      const apiKey = document.getElementById('geminiKeyInput').value.trim();
+      const prompt = document.getElementById('aiEditPrompt').value.trim();
+      if (!apiKey) return showToast('Üretken AI için Gemini API anahtarı girin');
+      if (!prompt) return showToast('Ne yapılacağını yazın');
+
+      renderingText.textContent = 'Yapay zekâ sahneyi dönüştürüyor...';
+      renderingPill.classList.add('active');
+
+      try {
+        const c = document.createElement('canvas');
+        c.width = originalCanvas.width; c.height = originalCanvas.height;
+        const cx = c.getContext('2d');
+        cx.drawImage(originalCanvas, 0, 0);
+        if (state.hasMask) cx.drawImage(maskCanvas, 0, 0);
+        const base64 = c.toDataURL('image/jpeg', 0.88).split(',')[1];
+
+        const fullPrompt = state.hasMask
+          ? `Edit this image. The red-tinted brush area marks the target region. Instruction: ${prompt}. Keep the rest of the photo consistent and photorealistic.`
+          : `Edit this image according to this instruction while preserving the core composition: ${prompt}`;
+
+        const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-exp-image-generation:generateContent?key=${encodeURIComponent(apiKey)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: fullPrompt }, { inlineData: { mimeType: 'image/jpeg', data: base64 } }] }],
+            generationConfig: { responseModalities: ['TEXT', 'IMAGE'] }
+          })
+        });
+        const data = await resp.json();
+        const imgPart = data?.candidates?.[0]?.content?.parts?.find(p => p.inlineData);
+        if (!imgPart) throw new Error(data?.error?.message || 'Görsel üretilemedi');
+
+        const outImg = new Image();
+        outImg.onload = () => {
+          state.sourceImg = outImg;
+          clearMask();
+          renderArtwork();
+          showToast('Yapay zekâ dönüşümü tamamlandı');
+        };
+        outImg.src = `data:${imgPart.inlineData.mimeType};base64,${imgPart.inlineData.data}`;
+      } catch (err) {
+        renderingPill.classList.remove('active');
+        showToast('AI Hatası: ' + err.message);
+      }
+    });
+
+    // =========================================================================
+    // UI INITIALIZATION & OTHER HANDLERS
+    // =========================================================================
+    function initStyleGrid() {
+      const grid = document.getElementById('styleGrid');
+      const mixSelect = document.getElementById('mixStyleSelect');
+      grid.innerHTML = '';
+      mixSelect.innerHTML = '<option value="none">İkinci tarz seçin...</option>';
+      STYLES.forEach(s => {
+        const opt = document.createElement('option'); opt.value = s.id; opt.textContent = s.name; mixSelect.appendChild(opt);
+        const btn = document.createElement('button');
+        btn.className = `style-card ${state.styleId === s.id ? 'active' : ''}`;
+        btn.innerHTML = `<div class="style-card-top"><span class="style-name">${s.name}</span><span class="style-swatch" style="background:${s.swatch};"></span></div><span class="style-desc">${s.desc}</span>`;
+        btn.addEventListener('click', () => {
+          state.styleId = s.id; state.customPalette = null;
+          document.querySelectorAll('.style-card').forEach(el => el.classList.remove('active'));
+          btn.classList.add('active'); renderArtwork();
+        });
+        grid.appendChild(btn);
+      });
+    }
+
+    document.getElementById('mixStyleSelect').addEventListener('change', (e) => { state.mixStyleId = e.target.value; renderArtwork(); });
+    document.getElementById('ctrlMix').addEventListener('input', (e) => { state.mixAmount = Number(e.target.value); document.getElementById('valMix').textContent = `${e.target.value}%`; });
+    document.getElementById('ctrlMix').addEventListener('change', () => renderArtwork());
+    document.getElementById('ctrlQuad').addEventListener('change', (e) => { state.quadMode = e.target.checked; renderArtwork(); });
+    document.getElementById('ctrlGoldLeaf').addEventListener('change', (e) => { state.goldLeaf = e.target.checked; renderArtwork(); });
+    document.getElementById('ctrlStickers').addEventListener('change', (e) => { state.stickers = e.target.checked; renderArtwork(); });
+    document.getElementById('ctrlResolution').addEventListener('change', (e) => { state.maxDim = Number(e.target.value); renderArtwork(); });
+
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        document.querySelectorAll('.tab-content').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        document.getElementById(`tab-${btn.dataset.tab}`).classList.add('active');
+      });
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      const isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+      document.documentElement.setAttribute('data-theme', isDark ? 'light' : 'dark');
+    });
+
+    function handlePhotoFile(file) {
+      if (!file || !file.type.startsWith('image/')) return;
+      const reader = new FileReader();
+      reader.onload = (e) => { const img = new Image(); img.onload = () => loadSourceImage(img); img.src = e.target.result; };
+      reader.readAsDataURL(file);
+    }
+
+    document.getElementById('uploadHeaderBtn').addEventListener('click', () => document.getElementById('photoInput').click());
+    document.getElementById('uploadMainBtn').addEventListener('click', () => document.getElementById('photoInput').click());
+    emptyStage.addEventListener('click', (e) => { if (!e.target.classList.contains('sample-btn')) document.getElementById('photoInput').click(); });
+    document.getElementById('photoInput').addEventListener('change', (e) => handlePhotoFile(e.target.files[0]));
+    emptyStage.addEventListener('dragover', (e) => { e.preventDefault(); emptyStage.classList.add('dragover'); });
+    emptyStage.addEventListener('dragleave', () => emptyStage.classList.remove('dragover'));
+    emptyStage.addEventListener('drop', (e) => { e.preventDefault(); emptyStage.classList.remove('dragover'); handlePhotoFile(e.dataTransfer.files[0]); });
+
+    document.querySelectorAll('.sample-btn').forEach(btn => btn.addEventListener('click', (e) => { e.stopPropagation(); generateSampleImage(btn.dataset.sample); }));
+
+    document.getElementById('applyPromptBtn').addEventListener('click', () => {
+      const text = document.getElementById('stylePromptInput').value.trim();
+      if (!text) return;
+      const parsed = parseStylePrompt(text);
+      state.styleId = parsed.styleId; state.customPalette = parsed.palette;
+      initStyleGrid(); renderArtwork(); showToast('Tanımladığınız tarz uygulandı');
+    });
+    document.querySelectorAll('#promptSuggestions .chip').forEach(c => c.addEventListener('click', () => {
+      document.getElementById('stylePromptInput').value = c.dataset.prompt;
+      document.getElementById('applyPromptBtn').click();
+    }));
+
+    document.getElementById('refUploadBox').addEventListener('click', () => document.getElementById('refInput').click());
+    document.getElementById('refInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.refImg = img; state.refPalette = extractPaletteFromImage(img, 6);
+          document.getElementById('refThumb').innerHTML = `<img src="${ev.target.result}" alt="Referans" />`;
+          document.getElementById('clearRefBtn').classList.remove('hidden');
+          const bar = document.getElementById('refPaletteBar'); bar.innerHTML = '';
+          state.refPalette.forEach(c => { const d = document.createElement('div'); d.className='palette-dot'; d.style.background=`rgb(${c[0]},${c[1]},${c[2]})`; bar.appendChild(d); });
+          bar.classList.remove('hidden'); renderArtwork(); showToast('Renk paleti aktarıldı');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('clearRefBtn').addEventListener('click', () => {
+      state.refImg = null; state.refPalette = null;
+      document.getElementById('refPaletteBar').classList.add('hidden');
+      document.getElementById('clearRefBtn').classList.add('hidden');
+      renderArtwork();
+    });
+
+    // Multi-Photo Extra Cutouts
+    document.getElementById('addExtraPhotoBtn').addEventListener('click', () => document.getElementById('extraInput').click());
+    document.getElementById('extraInput').addEventListener('change', (e) => {
+      const file = e.target.files[0]; if (!file) return;
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        const img = new Image();
+        img.onload = () => {
+          state.extraImgs.push(img);
+          document.getElementById('extraCount').textContent = state.extraImgs.length;
+          document.getElementById('clearExtrasBtn').classList.remove('hidden');
+          renderArtwork();
+          showToast('Kolaja ek fotoğraf eklendi');
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(file);
+    });
+    document.getElementById('clearExtrasBtn').addEventListener('click', () => {
+      state.extraImgs = [];
+      document.getElementById('extraCount').textContent = '0';
+      document.getElementById('clearExtrasBtn').classList.add('hidden');
+      renderArtwork();
+    });
+
+    // Seasons, Temp & Sliders
+    document.querySelectorAll('#seasonGrid .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#seasonGrid .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); state.season = btn.dataset.season; renderArtwork();
+      });
+    });
+
+    [['ctrlTemp','valTemp','temp'],['ctrlIntensity','valIntensity','intensity'],['ctrlScale','valScale','scale'],['ctrlVibrance','valVibrance','vibrance'],['ctrlTexture','valTexture','texture'],['ctrlPreserve','valPreserve','preserve']].forEach(([id, valId, key]) => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', () => { document.getElementById(valId).textContent = key==='temp' ? el.value : `${el.value}%`; state[key] = Number(el.value); });
+      el.addEventListener('change', () => renderArtwork());
+    });
+
+    document.querySelectorAll('#ratioGrid .pill-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#ratioGrid .pill-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active'); state.ratio = btn.dataset.ratio; renderArtwork();
+      });
+    });
+    document.getElementById('ctrlMatte').addEventListener('change', (e) => { state.matte = e.target.checked; renderArtwork(); });
+
+    // Custom Presets
+    function loadPresets() {
+      const list = JSON.parse(localStorage.getItem('atolye_presets_v1') || '[]');
+      const row = document.getElementById('savedPresetsRow'); row.innerHTML = '';
+      list.forEach(p => {
+        const c = document.createElement('button'); c.className = 'chip'; c.textContent = p.name;
+        c.addEventListener('click', () => {
+          Object.assign(state, p.cfg);
+          initStyleGrid(); renderArtwork(); showToast(`"${p.name}" tarifi uygulandı`);
+        });
+        row.appendChild(c);
+      });
+    }
+    document.getElementById('savePresetBtn').addEventListener('click', () => {
+      const name = document.getElementById('presetNameInput').value.trim();
+      if (!name) return showToast('Tarif adı yazın');
+      const list = JSON.parse(localStorage.getItem('atolye_presets_v1') || '[]');
+      list.unshift({ name, cfg: { styleId: state.styleId, season: state.season, temp: state.temp, intensity: state.intensity, scale: state.scale, vibrance: state.vibrance, texture: state.texture, preserve: state.preserve, goldLeaf: state.goldLeaf, quadMode: state.quadMode } });
+      localStorage.setItem('atolye_presets_v1', JSON.stringify(list.slice(0, 8)));
+      document.getElementById('presetNameInput').value = '';
+      loadPresets(); showToast('Tarif kaydedildi');
+    });
+
+    // Compare, Reroll, Download & Gallery
+    const compareBtn = document.getElementById('compareBtn');
+    compareBtn.addEventListener('mousedown', () => canvasFrame.classList.add('comparing'));
+    compareBtn.addEventListener('touchstart', (e) => { e.preventDefault(); canvasFrame.classList.add('comparing'); });
+    window.addEventListener('mouseup', () => canvasFrame.classList.remove('comparing'));
+    window.addEventListener('touchend', () => canvasFrame.classList.remove('comparing'));
+
+    document.getElementById('rerollBtn').addEventListener('click', () => { state.seed = Math.floor(Math.random()*1000000); renderArtwork(); });
+    document.getElementById('downloadBtn').addEventListener('click', () => {
+      if (!state.sourceImg) return;
+      const a = document.createElement('a'); a.download = `atolye-${state.styleId}-${Date.now()}.png`; a.href = artCanvas.toDataURL('image/png'); a.click();
+      showToast('Sanat eseri PNG olarak indirildi');
+    });
+
+    function loadGallery() {
+      const items = JSON.parse(localStorage.getItem('atolye_gallery_v1') || '[]');
+      const grid = document.getElementById('galleryGrid'), empty = document.getElementById('galleryEmpty');
+      document.getElementById('galleryCount').textContent = items.length; grid.innerHTML = '';
+      if (items.length === 0) { empty.classList.remove('hidden'); return; }
+      empty.classList.add('hidden');
+      items.forEach((item, idx) => {
+        const div = document.createElement('div'); div.className = 'gallery-item';
+        div.innerHTML = `<img src="${item.thumb}" alt="${item.styleName}" /><div class="gallery-item-overlay"><span>${item.styleName}</span><button class="gallery-del" title="Sil">×</button></div>`;
+        div.querySelector('.gallery-del').addEventListener('click', (e) => { e.stopPropagation(); items.splice(idx,1); localStorage.setItem('atolye_gallery_v1', JSON.stringify(items)); loadGallery(); });
+        div.addEventListener('click', () => { const a = document.createElement('a'); a.download=`atolye-eser-${idx+1}.png`; a.href=item.thumb; a.click(); });
+        grid.appendChild(div);
+      });
+    }
+    document.getElementById('saveGalleryBtn').addEventListener('click', () => {
+      if (!state.sourceImg) return;
+      const items = JSON.parse(localStorage.getItem('atolye_gallery_v1') || '[]');
+      const styleObj = STYLES.find(s => s.id === state.styleId);
+      const tc = document.createElement('canvas');
+      const sc = Math.min(1, 600 / Math.max(artCanvas.width, artCanvas.height));
+      tc.width = Math.round(artCanvas.width * sc); tc.height = Math.round(artCanvas.height * sc);
+      tc.getContext('2d').drawImage(artCanvas, 0, 0, tc.width, tc.height);
+      items.unshift({ thumb: tc.toDataURL('image/jpeg', 0.85), styleName: styleObj ? styleObj.name : state.styleId, date: Date.now() });
+      localStorage.setItem('atolye_gallery_v1', JSON.stringify(items.slice(0, 12)));
+      loadGallery(); showToast('Eser galerinize kaydedildi');
+    });
+
+    function showToast(msg) {
+      const t = document.getElementById('toast'); t.textContent = msg; t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2600);
+    }
+
+    initStyleGrid();
+    loadPresets();
+    loadGallery();
+    if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    }
+  </script>
+</body>
+</html>
