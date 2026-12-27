@@ -141,24 +141,24 @@
     .btn-icon { width: 36px; padding: 0; }
 
     /* Workspace */
-    .workspace { display: flex; flex-direction: column; min-height: calc(100vh - var(--header-h)); }
+    .workspace { display: flex; flex-direction: column; height: calc(100dvh - var(--header-h)); overflow: hidden; }
     @media (min-width: 960px) {
       .workspace { flex-direction: row; height: calc(100vh - var(--header-h)); overflow: hidden; }
     }
 
     /* Stage */
     .stage-area {
-      flex: 1;
+      flex: 0 0 43dvh;
       background: var(--bg-stage);
       display: flex;
       flex-direction: column;
       position: relative;
-      padding: 14px;
-      min-height: 320px;
-      max-height: 52vh;
+      padding: 8px 12px;
+      min-height: 210px;
+      max-height: 45dvh;
     }
     @media (min-width: 960px) {
-      .stage-area { max-height: none; height: 100%; padding: 24px; }
+      .stage-area { flex: 1; max-height: none; height: 100%; padding: 24px; }
     }
 
     .canvas-wrapper {
@@ -188,7 +188,7 @@
     #artCanvas, #originalCanvas, #maskCanvas {
       display: block;
       max-width: 100%;
-      max-height: calc(52vh - 90px);
+      max-height: calc(43dvh - 80px);
       width: auto;
       height: auto;
       object-fit: contain;
@@ -330,6 +330,10 @@
     /* Controls Sidebar */
     .controls-panel {
       width: 100%;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      -webkit-overflow-scrolling: touch;
       background: var(--bg-surface);
       border-top: 1px solid var(--border-subtle);
       display: flex;
@@ -338,15 +342,16 @@
     }
     @media (min-width: 960px) {
       .controls-panel {
+        flex: none;
         width: 420px; min-width: 420px; border-top: none; border-left: 1px solid var(--border-subtle);
         height: 100%; overflow-y: auto; padding-bottom: 24px;
       }
     }
 
-    /* Tabs (5 tabs) */
+    /* Tabs (4 tabs) */
     .panel-tabs {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       border-bottom: 1px solid var(--border-subtle);
       background: var(--bg-surface);
       position: sticky;
@@ -552,21 +557,17 @@
     <!-- Controls Sidebar -->
     <aside class="controls-panel">
       <nav class="panel-tabs" role="tablist">
-        <button class="tab-btn active" data-tab="styles" role="tab">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/></svg>
-          <span>Tarzlar</span>
-        </button>
-        <button class="tab-btn" data-tab="describe" role="tab">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.12 2.12 0 0 1 3 3L7 19l-4 1 1-4Z"/></svg>
+        <button class="tab-btn active" data-tab="describe" role="tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
           <span>Tarz Ver</span>
+        </button>
+        <button class="tab-btn" data-tab="tune" role="tab">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
+          <span>İnce Ayar</span>
         </button>
         <button class="tab-btn" data-tab="magic" role="tab">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72Z"/><path d="m14 7 3 3"/></svg>
           <span>Sihirbaz</span>
-        </button>
-        <button class="tab-btn" data-tab="tune" role="tab">
-          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/></svg>
-          <span>Atmosfer</span>
         </button>
         <button class="tab-btn" data-tab="gallery" role="tab">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="7" height="7" x="3" y="3" rx="1"/><rect width="7" height="7" x="14" y="3" rx="1"/><rect width="7" height="7" x="14" y="14" rx="1"/><rect width="7" height="7" x="3" y="14" rx="1"/></svg>
@@ -574,68 +575,9 @@
         </button>
       </nav>
 
-      <!-- Tab 1: Styles & Mixer -->
-      <div class="tab-content active" id="tab-styles">
+      <!-- Tab 1: Reference Style Image Transfer, Custom Prompt & Multi-Photo Collage -->
+      <div class="tab-content active" id="tab-describe">
         <div>
-          <div class="section-label">
-            <span>Tarz Görseli ile Dönüştür</span>
-          </div>
-          <button id="quickRefStyleBtn" class="btn btn-secondary" style="width: 100%; justify-content: flex-start; gap: 10px; padding: 8px 12px; min-height: 44px;">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect width="18" height="18" x="3" y="3" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
-            <span id="quickRefLabel">Tarz Görseli Ver (Tablo / Stil Fotoğrafı)</span>
-          </button>
-        </div>
-
-        <div class="divider">
-          <div class="section-label">Ana Sanat &amp; Kolaj Tekniği</div>
-          <div class="style-grid" id="styleGrid"></div>
-        </div>
-
-        <div class="divider">
-          <div class="section-label">
-            <span>İki Tarzı Harmanla (Mixer)</span>
-            <span class="slider-val" id="valMix">0%</span>
-          </div>
-          <div style="display: flex; gap: 8px; align-items: center; margin-bottom: 8px;">
-            <select id="mixStyleSelect" class="select-box" style="flex: 1;">
-              <option value="none">İkinci tarz seçin...</option>
-            </select>
-          </div>
-          <input type="range" id="ctrlMix" min="0" max="80" value="0" />
-        </div>
-
-        <div class="divider">
-          <div class="section-label">Seri &amp; Doku Katmanları</div>
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 8px;">
-            <input type="checkbox" id="ctrlQuad" style="accent-color: var(--accent); width: 16px; height: 16px;" />
-            <span>4'lü Pop-Art / Seri Poster (2×2)</span>
-          </label>
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 8px;">
-            <input type="checkbox" id="ctrlGoldLeaf" style="accent-color: var(--accent); width: 16px; height: 16px;" />
-            <span>Altın Varak (Gold Leaf) Dokunuşu Ekle</span>
-          </label>
-          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
-            <input type="checkbox" id="ctrlStickers" style="accent-color: var(--accent); width: 16px; height: 16px;" />
-            <span>Kolaj Bant, Pul &amp; Sanatçı Mührü Ekle</span>
-          </label>
-        </div>
-      </div>
-
-      <!-- Tab 2: Describe Style, Reference Image & Multi-Photo Collage -->
-      <div class="tab-content" id="tab-describe">
-        <div>
-          <div class="section-label">Tarzı Tanımlayın (Metin)</div>
-          <textarea id="stylePromptInput" class="prompt-box" placeholder="Örn: Van Gogh tarzı gece mavisi ve altın sarısı kalın yağlı boya... veya Vintage kağıt kolajı..."></textarea>
-          <button id="applyPromptBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Tarzı Uygula</button>
-          <div class="chip-row" id="promptSuggestions">
-            <button class="chip" data-prompt="Van Gogh tarzı gece mavisi ve altın sarısı kalın yağlı boya">Van Gogh Gece</button>
-            <button class="chip" data-prompt="Vintage kağıt ve dergi kesiği kolajı, sıcak toprak tonları">Vintage Kolaj</button>
-            <button class="chip" data-prompt="Neon cyberpunk yüksek kontrast pop art baskı">Neon Pop Art</button>
-            <button class="chip" data-prompt="Pastel tonlarda yumuşak suluboya">Pastel Suluboya</button>
-          </div>
-        </div>
-
-        <div class="divider">
           <div class="section-label">
             <span>Tarz Görseli Ver (Stil Transferi)</span>
             <button id="clearRefBtn" class="btn btn-ghost hidden" style="min-height: 22px; padding: 0 6px; font-size: 11px;">Temizle</button>
@@ -645,12 +587,18 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
             <div>
-              <div style="font-weight: 600; font-size: 12.5px;">Referans Tarz Görseli Yükle</div>
-              <div style="font-size: 11px; color: var(--text-secondary);">Görselin rengini, kontrastını, dokusunu ve tekniğini fotoğrafınıza aktarır.</div>
+              <div style="font-weight: 600; font-size: 12.5px;">Tarz Görseli Seç / Yükle</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Seçtiğiniz görselin rengini, kontrastını, dokusunu ve tekniğini fotoğrafınıza aktarır.</div>
             </div>
           </div>
           <div id="refStyleInfo" class="info-callout hidden" style="margin-top: 8px;"></div>
           <div class="palette-bar hidden" id="refPaletteBar"></div>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">Veya Tarzı Metinle Tanımlayın</div>
+          <textarea id="stylePromptInput" class="prompt-box" placeholder="Örn: Van Gogh tarzı gece mavisi ve altın sarısı kalın yağlı boya... veya Vintage kağıt kolajı..."></textarea>
+          <button id="applyPromptBtn" class="btn btn-primary" style="width: 100%; margin-top: 8px;">Tarzı Uygula</button>
         </div>
 
         <div class="divider">
@@ -661,7 +609,22 @@
           <button id="addExtraPhotoBtn" class="btn btn-secondary" style="width: 100%;">
             + Kolaja Ek Fotoğraf Ekle (<span id="extraCount">0</span>)
           </button>
-          <p style="font-size: 11px; color: var(--text-muted); margin-top: 6px;">Eklediğiniz fotoğraflar yırtık kağıt kesiği olarak kompozisyonun üzerine yerleştirilir.</p>
+        </div>
+
+        <div class="divider">
+          <div class="section-label">Seri &amp; Doku Katmanları</div>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 8px;">
+            <input type="checkbox" id="ctrlQuad" style="accent-color: var(--accent); width: 16px; height: 16px;" />
+            <span>4'lü Seri Poster (2×2)</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; margin-bottom: 8px;">
+            <input type="checkbox" id="ctrlGoldLeaf" style="accent-color: var(--accent); width: 16px; height: 16px;" />
+            <span>Altın Varak (Gold Leaf) Dokunuşu Ekle</span>
+          </label>
+          <label style="display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer;">
+            <input type="checkbox" id="ctrlStickers" style="accent-color: var(--accent); width: 16px; height: 16px;" />
+            <span>Kolaj Bant, Pul &amp; Sanatçı Mührü Ekle</span>
+          </label>
         </div>
       </div>
 
@@ -1913,28 +1876,7 @@
     // =========================================================================
     // UI INITIALIZATION & OTHER HANDLERS
     // =========================================================================
-    function initStyleGrid() {
-      const grid = document.getElementById('styleGrid');
-      const mixSelect = document.getElementById('mixStyleSelect');
-      grid.innerHTML = '';
-      mixSelect.innerHTML = '<option value="none">İkinci tarz seçin...</option>';
-      STYLES.forEach(s => {
-        const opt = document.createElement('option'); opt.value = s.id; opt.textContent = s.name; mixSelect.appendChild(opt);
-        const btn = document.createElement('button');
-        btn.className = `style-card ${state.styleId === s.id ? 'active' : ''}`;
-        btn.innerHTML = `<div class="style-card-top"><span class="style-name">${s.name}</span><span class="style-swatch" style="background:${s.swatch};"></span></div><span class="style-desc">${s.desc}</span>`;
-        btn.addEventListener('click', () => {
-          state.styleId = s.id; state.customPalette = null;
-          document.querySelectorAll('.style-card').forEach(el => el.classList.remove('active'));
-          btn.classList.add('active'); renderArtwork();
-        });
-        grid.appendChild(btn);
-      });
-    }
-
-    document.getElementById('mixStyleSelect').addEventListener('change', (e) => { state.mixStyleId = e.target.value; renderArtwork(); });
-    document.getElementById('ctrlMix').addEventListener('input', (e) => { state.mixAmount = Number(e.target.value); document.getElementById('valMix').textContent = `${e.target.value}%`; });
-    document.getElementById('ctrlMix').addEventListener('change', () => renderArtwork());
+    function initStyleGrid() {}
     document.getElementById('ctrlQuad').addEventListener('change', (e) => { state.quadMode = e.target.checked; renderArtwork(); });
     document.getElementById('ctrlGoldLeaf').addEventListener('change', (e) => { state.goldLeaf = e.target.checked; renderArtwork(); });
     document.getElementById('ctrlStickers').addEventListener('change', (e) => { state.stickers = e.target.checked; renderArtwork(); });
@@ -2015,7 +1957,6 @@
 
       document.getElementById('refThumb').innerHTML = `<img src="${thumbSrc}" alt="Referans" />`;
       document.getElementById('clearRefBtn').classList.remove('hidden');
-      document.getElementById('quickRefLabel').textContent = `Tarz Görseli: ${analysis.label} (Değiştir)`;
       const infoEl = document.getElementById('refStyleInfo');
       infoEl.innerHTML = `<strong>Algılanan Tarz:</strong> ${analysis.label} (renk, kontrast ve doku aktarıldı)`;
       infoEl.classList.remove('hidden');
@@ -2031,7 +1972,6 @@
       }
     }
 
-    document.getElementById('quickRefStyleBtn').addEventListener('click', () => document.getElementById('refInput').click());
     document.getElementById('refUploadBox').addEventListener('click', () => document.getElementById('refInput').click());
     document.getElementById('refInput').addEventListener('change', (e) => {
       const file = e.target.files && e.target.files[0]; if (!file) return;
@@ -2055,7 +1995,6 @@
     document.getElementById('clearRefBtn').addEventListener('click', () => {
       state.refImg = null; state.refPalette = null; state.refStats = null;
       document.getElementById('refThumb').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
-      document.getElementById('quickRefLabel').textContent = 'Tarz Görseli Ver (Tablo / Stil Fotoğrafı)';
       document.getElementById('refStyleInfo').classList.add('hidden');
       document.getElementById('refPaletteBar').classList.add('hidden');
       document.getElementById('clearRefBtn').classList.add('hidden');
