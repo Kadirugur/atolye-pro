@@ -584,7 +584,7 @@
 
         <div class="divider">
           <div class="section-label">
-            <span>Tarz Fotoğrafı Ver (Palet Aktarımı)</span>
+            <span>Tarz Görseli Ver (Stil Transferi)</span>
             <button id="clearRefBtn" class="btn btn-ghost hidden" style="min-height: 22px; padding: 0 6px; font-size: 11px;">Temizle</button>
           </div>
           <div class="ref-upload-box" id="refUploadBox">
@@ -592,10 +592,11 @@
               <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
             </div>
             <div>
-              <div style="font-weight: 600; font-size: 12.5px;">Referans Görsel Yükle</div>
-              <div style="font-size: 11px; color: var(--text-secondary);">Sevdiğiniz bir tablonun renk paletini aktarır.</div>
+              <div style="font-weight: 600; font-size: 12.5px;">Referans Tarz Görseli Yükle</div>
+              <div style="font-size: 11px; color: var(--text-secondary);">Görselin rengini, kontrastını, dokusunu ve tekniğini fotoğrafınıza aktarır.</div>
             </div>
           </div>
+          <div id="refStyleInfo" class="info-callout hidden" style="margin-top: 8px;"></div>
           <div class="palette-bar hidden" id="refPaletteBar"></div>
         </div>
 
@@ -777,6 +778,7 @@
       sourceImg: null,
       refImg: null,
       refPalette: null,
+      refStats: null,
       extraImgs: [],
       styleId: 'collage',
       mixStyleId: 'none',
@@ -882,6 +884,67 @@
       return centroids;
     }
 
+    function computeOpponentStats(data, len) {
+      let sumL = 0, sumA = 0, sumB = 0;
+      const n = len / 4;
+      const Ls = new Float32Array(n), As = new Float32Array(n), Bs = new Float32Array(n);
+      for (let i = 0, j = 0; i < len; i += 4, j++) {
+        const r = data[i], g = data[i+1], b = data[i+2];
+        const L = 0.299 * r + 0.587 * g + 0.114 * b;
+        const A = r - g;
+        const B = (r + g) * 0.5 - b;
+        Ls[j] = L; As[j] = A; Bs[j] = B;
+        sumL += L; sumA += A; sumB += B;
+      }
+      const mL = sumL / n, mA = sumA / n, mB = sumB / n;
+      let vL = 0, vA = 0, vB = 0;
+      for (let j = 0; j < n; j++) {
+        vL += (Ls[j] - mL) ** 2;
+        vA += (As[j] - mA) ** 2;
+        vB += (Bs[j] - mB) ** 2;
+      }
+      return {
+        mL, mA, mB,
+        sL: Math.max(8, Math.sqrt(vL / n)),
+        sA: Math.max(6, Math.sqrt(vA / n)),
+        sB: Math.max(6, Math.sqrt(vB / n))
+      };
+    }
+
+    function analyzeReferenceStyle(img) {
+      const c = document.createElement('canvas');
+      const sz = 96; c.width = sz; c.height = sz;
+      const cx = c.getContext('2d');
+      cx.drawImage(img, 0, 0, sz, sz);
+      const data = cx.getImageData(0, 0, sz, sz).data;
+      const stats = computeOpponentStats(data, data.length);
+
+      // Measure saturation & edge energy
+      let satSum = 0, edgeSum = 0, cnt = sz * sz;
+      for (let y = 1; y < sz - 1; y++) {
+        for (let x = 1; x < sz - 1; x++) {
+          const i = (y * sz + x) * 4;
+          const r = data[i], g = data[i+1], b = data[i+2];
+          const max = Math.max(r, g, b), min = Math.min(r, g, b);
+          satSum += max === 0 ? 0 : (max - min) / max;
+          const iR = i + 4, iD = i + sz * 4;
+          edgeSum += (Math.abs(r - data[iR]) + Math.abs(g - data[iR+1]) + Math.abs(b - data[iR+2]) +
+                      Math.abs(r - data[iD]) + Math.abs(g - data[iD+1]) + Math.abs(b - data[iD+2])) / 6;
+        }
+      }
+      const avgSat = satSum / cnt;
+      const avgEdge = edgeSum / cnt;
+
+      let detectedStyle = 'oil';
+      let label = 'Yağlı Boya Dokusu';
+      if (avgSat < 0.12) { detectedStyle = 'charcoal'; label = 'Monokrom / Karakalem'; }
+      else if (stats.sL > 66 && avgSat > 0.45) { detectedStyle = 'popart'; label = 'Yüksek Kontrast Pop Art'; }
+      else if (avgEdge > 24) { detectedStyle = 'cubism'; label = 'Keskin Geometrik / Kübizm'; }
+      else if (avgEdge < 11) { detectedStyle = 'watercolor'; label = 'Yumuşak Suluboya'; }
+
+      return { stats, detectedStyle, label };
+    }
+
     function mapColor(r, g, b, activePalette) {
       // Temperature shift
       const tShift = state.temp * 0.9;
@@ -899,7 +962,7 @@
       s = Math.max(0, Math.min(1, s * (1 + vib)));
       let [nr, ng, nb] = hslToRgb(h, s, l);
 
-      if (activePalette && activePalette.length > 0) {
+      if (activePalette && activePalette.length > 0 && !state.refStats) {
         const lum = (nr * 0.299 + ng * 0.587 + nb * 0.114) / 255;
         const idx = Math.min(activePalette.length - 1, Math.floor(lum * activePalette.length));
         const target = activePalette[idx];
@@ -1037,6 +1100,32 @@
 
           origCtx.fillStyle = '#F7F4EC'; origCtx.fillRect(0, 0, totalW, totalH);
           origCtx.drawImage(off, pad, pad);
+
+          // Apply Reinhard Color & Contrast Transfer if a reference style image is active
+          if (state.refStats) {
+            const oImg = offCtx.getImageData(0, 0, w, h);
+            const od = oImg.data;
+            const srcStats = computeOpponentStats(od, od.length);
+            const ref = state.refStats;
+            const blend = Math.max(0.25, 1 - (state.preserve / 100));
+            const rL = ref.sL / srcStats.sL, rA = ref.sA / srcStats.sA, rB = ref.sB / srcStats.sB;
+
+            for (let i = 0; i < od.length; i += 4) {
+              const r = od[i], g = od[i+1], b = od[i+2];
+              const L = (0.299 * r + 0.587 * g + 0.114 * b - srcStats.mL) * rL + ref.mL;
+              const A = ((r - g) - srcStats.mA) * rA + ref.mA;
+              const B = (((r + g) * 0.5 - b) - srcStats.mB) * rB + ref.mB;
+
+              const tb = L - 0.886 * B + 0.287 * A;
+              const tr = L + 0.114 * B + 0.587 * A;
+              const tg = L + 0.114 * B - 0.413 * A;
+
+              od[i]   = Math.max(0, Math.min(255, Math.round(r * (1 - blend) + tr * blend)));
+              od[i+1] = Math.max(0, Math.min(255, Math.round(g * (1 - blend) + tg * blend)));
+              od[i+2] = Math.max(0, Math.min(255, Math.round(b * (1 - blend) + tb * blend)));
+            }
+            offCtx.putImageData(oImg, 0, 0);
+          }
 
           artCtx.fillStyle = '#F7F4EC'; artCtx.fillRect(0, 0, totalW, totalH);
           artCtx.save();
@@ -1844,24 +1933,36 @@
 
     document.getElementById('refUploadBox').addEventListener('click', () => document.getElementById('refInput').click());
     document.getElementById('refInput').addEventListener('change', (e) => {
-      const file = e.target.files[0]; if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
-        const img = new Image();
-        img.onload = () => {
-          state.refImg = img; state.refPalette = extractPaletteFromImage(img, 6);
-          document.getElementById('refThumb').innerHTML = `<img src="${ev.target.result}" alt="Referans" />`;
-          document.getElementById('clearRefBtn').classList.remove('hidden');
-          const bar = document.getElementById('refPaletteBar'); bar.innerHTML = '';
-          state.refPalette.forEach(c => { const d = document.createElement('div'); d.className='palette-dot'; d.style.background=`rgb(${c[0]},${c[1]},${c[2]})`; bar.appendChild(d); });
-          bar.classList.remove('hidden'); renderArtwork(); showToast('Renk paleti aktarıldı');
-        };
-        img.src = ev.target.result;
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        state.refImg = img;
+        state.refPalette = extractPaletteFromImage(img, 6);
+        const analysis = analyzeReferenceStyle(img);
+        state.refStats = analysis.stats;
+        state.styleId = analysis.detectedStyle;
+        initStyleGrid();
+
+        document.getElementById('refThumb').innerHTML = `<img src="${url}" alt="Referans" />`;
+        document.getElementById('clearRefBtn').classList.remove('hidden');
+        const infoEl = document.getElementById('refStyleInfo');
+        infoEl.innerHTML = `<strong>Algılanan Tarz:</strong> ${analysis.label} (renk, kontrast ve doku aktarıldı)`;
+        infoEl.classList.remove('hidden');
+
+        const bar = document.getElementById('refPaletteBar'); bar.innerHTML = '';
+        state.refPalette.forEach(c => { const d = document.createElement('div'); d.className='palette-dot'; d.style.background=`rgb(${c[0]},${c[1]},${c[2]})`; bar.appendChild(d); });
+        bar.classList.remove('hidden');
+        renderArtwork();
+        showToast(`Tarz aktarıldı: ${analysis.label}`);
       };
-      reader.readAsDataURL(file);
+      img.src = url;
+      e.target.value = '';
     });
     document.getElementById('clearRefBtn').addEventListener('click', () => {
-      state.refImg = null; state.refPalette = null;
+      state.refImg = null; state.refPalette = null; state.refStats = null;
+      document.getElementById('refThumb').innerHTML = `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>`;
+      document.getElementById('refStyleInfo').classList.add('hidden');
       document.getElementById('refPaletteBar').classList.add('hidden');
       document.getElementById('clearRefBtn').classList.add('hidden');
       renderArtwork();
